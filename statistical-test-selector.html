@@ -3,41 +3,690 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Statistical Test Selector</title>
-    <link rel="stylesheet" href="styles/main.css">
+    <title>DP ESS Statistical Test Selector</title>
+    <style>
+        :root {
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary: #1f6f54;
+            --primary-dark: #16523e;
+            --primary-light: #e8f4ef;
+            --accent-assoc: #d97724;
+            --accent-comp: #2563eb;
+            --accent-rel: #2e7d32;
+            --accent-time: #0d9488;
+            --text-main: #1e293b;
+            --text-muted: #526071;
+            --border: #dce4e2;
+            --warning-bg: #fff8eb;
+            --warning-border: #f59e0b;
+            --info-bg: #eff6ff;
+            --info-border: #3b82f6;
+            --diag-bg: #f3f8ff;
+            --diag-border: #bfdbfe;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 2rem 1rem 3rem;
+        }
+
+        .container {
+            max-width: 840px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.75rem;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            color: var(--primary-dark);
+            margin-bottom: 0.4rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.02rem;
+        }
+
+        /* Breadcrumb Trail */
+        .breadcrumb {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.45rem;
+            margin-bottom: 1.1rem;
+            min-height: 28px;
+            font-size: 0.86rem;
+        }
+
+        .crumb {
+            background: #e2ece8;
+            color: var(--primary-dark);
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .crumb:hover {
+            background: #cfe2db;
+        }
+
+        .crumb.current {
+            background: var(--primary);
+            color: #ffffff;
+            cursor: default;
+        }
+
+        .crumb-sep {
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.85rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease;
+        }
+
+        .context {
+            display: inline-block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 0.3rem 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 0.9rem;
+        }
+
+        .question-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            color: var(--text-main);
+            line-height: 1.35;
+        }
+
+        .help-btn {
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .help-btn:hover {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .helper-note {
+            font-size: 0.94rem;
+            color: var(--text-muted);
+            background: #f8fafc;
+            border-left: 3px solid var(--primary);
+            padding: 0.65rem 0.9rem;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 1rem;
+        }
+
+        /* Diagnostic Calculators Panel (Along the Way) */
+        .diagnostic-panel {
+            background: var(--diag-bg);
+            border: 1px solid var(--diag-border);
+            border-radius: 10px;
+            padding: 0.9rem 1.05rem;
+            margin-bottom: 1.15rem;
+        }
+
+        .diagnostic-header {
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #1e40af;
+            margin-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .diagnostic-subtext {
+            font-size: 0.86rem;
+            color: #334155;
+            margin-bottom: 0.65rem;
+        }
+
+        .diagnostic-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .diag-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: #1e3a8a;
+            background: #ffffff;
+            border: 1px solid #93c5fd;
+            padding: 0.38rem 0.75rem;
+            border-radius: 999px;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .diag-chip:hover {
+            background: #dbeafe;
+            border-color: #3b82f6;
+            transform: translateY(-1px);
+        }
+
+        /* Answer Buttons */
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-top: 0.85rem;
+        }
+
+        .answer-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+            width: 100%;
+            padding: 1.05rem 1.2rem;
+            background: #ffffff;
+            border: 1.5px solid var(--border);
+            border-radius: 11px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            font-family: inherit;
+        }
+
+        .answer-btn:hover {
+            border-color: var(--primary);
+            background: #f6fbf9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(31, 111, 84, 0.08);
+        }
+
+        .answer-btn:focus-visible {
+            outline: 3px solid rgba(31, 111, 84, 0.3);
+            border-color: var(--primary);
+        }
+
+        .answer-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .answer-desc {
+            font-size: 0.91rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .aim-badge {
+            font-size: 0.73rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 5px;
+            color: #fff;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .badge-assoc { background: var(--accent-assoc); }
+        .badge-comp  { background: var(--accent-comp); }
+        .badge-rel   { background: var(--accent-rel); }
+        .badge-time  { background: var(--accent-time); }
+
+        /* Result Card */
+        .result-card {
+            text-align: left;
+        }
+
+        .result-header {
+            text-align: center;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.35rem;
+        }
+
+        .result-icon {
+            width: 54px;
+            height: 54px;
+            margin: 0 auto 0.75rem;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.65rem;
+            font-weight: 700;
+        }
+
+        .result-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .test-name {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-top: 0.3rem;
+        }
+
+        .test-tag-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.65rem;
+        }
+
+        .pill {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            background: #eef2f6;
+            color: #334155;
+        }
+
+        .pill.parametric {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .pill.nonparametric {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .pill.model {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .result-section {
+            margin-bottom: 1.15rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1rem 1.15rem;
+        }
+
+        .result-section h3 {
+            font-size: 0.96rem;
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .result-section ul {
+            padding-left: 1.25rem;
+            font-size: 0.93rem;
+            color: var(--text-main);
+        }
+
+        .result-section li {
+            margin-bottom: 0.35rem;
+        }
+
+        .result-section p {
+            font-size: 0.93rem;
+            color: var(--text-main);
+        }
+
+        .callout-warning {
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+        }
+
+        .callout-warning h3 {
+            color: #92400e;
+        }
+
+        .callout-info {
+            background: var(--info-bg);
+            border: 1px solid var(--info-border);
+        }
+
+        .callout-info h3 {
+            color: #1e40af;
+        }
+
+        .calc-box {
+            background: #f0fdf7;
+            border: 1.5px solid #a7f3d0;
+            border-radius: 11px;
+            padding: 1.05rem 1.15rem;
+            margin: 1.25rem 0;
+        }
+
+        .calc-box-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 0.65rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .calculator-link {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .calc-anchor {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.89rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: var(--primary);
+            padding: 0.55rem 0.95rem;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .calc-anchor:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .calc-anchor.secondary-calc {
+            background: #ffffff;
+            color: var(--primary-dark);
+            border: 1.5px solid #86efac;
+        }
+
+        .calc-anchor.secondary-calc:hover {
+            background: #dcfce7;
+        }
+
+        .calc-anchor.diag-calc {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        .calc-anchor.diag-calc:hover {
+            background: #dbeafe;
+        }
+
+        /* Buttons & Navigation */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.15rem;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 0.65rem 1.25rem;
+            border-radius: 9px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+            width: 100%;
+            padding: 0.85rem 1.4rem;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: var(--text-main);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: #94a3b8;
+            background: #f8fafc;
+        }
+
+        .btn-tertiary {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+        }
+
+        .btn-tertiary:hover {
+            color: #b91c1c;
+            background: #fef2f2;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Help Modal */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            border-radius: var(--radius);
+            max-width: 580px;
+            width: 100%;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: modalFade 0.18s ease-out;
+        }
+
+        @keyframes modalFade {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.15rem 1.4rem;
+            background: var(--primary-light);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h3 {
+            color: var(--primary-dark);
+            font-size: 1.12rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            line-height: 1;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 1.35rem 1.4rem;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            overflow-y: auto;
+        }
+
+        .modal-body p + p {
+            margin-top: 0.75rem;
+        }
+
+        .modal-body ul {
+            margin-top: 0.6rem;
+            padding-left: 1.25rem;
+        }
+
+        .modal-body li {
+            margin-bottom: 0.45rem;
+        }
+
+        .modal-body a {
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+
+        .modal-footer {
+            padding: 0.9rem 1.4rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .modal-footer .btn-primary {
+            width: auto;
+            margin-top: 0;
+            padding: 0.55rem 1.25rem;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 1.2rem 0.85rem 2rem; }
+            header h1 { font-size: 1.6rem; }
+            .card { padding: 1.3rem; }
+            .question-text { font-size: 1.18rem; }
+            .test-name { font-size: 1.4rem; }
+        }
+    </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>📊 Statistical Test Selector</h1>
-            <p class="subtitle">Answer the questions below to find the appropriate statistical test for your data</p>
+            <h1>📊 DP ESS Statistical Test Selector</h1>
+            <p class="subtitle">Select your investigative aim, verify your dataset assumptions, and launch a calculator for your IA</p>
         </header>
 
         <main>
             <!-- Breadcrumb Trail -->
-            <div id="breadcrumb" class="breadcrumb"></div>
+            <div id="breadcrumb" class="breadcrumb" aria-label="Decision path"></div>
 
             <!-- Question Card -->
             <div id="question-card" class="card">
                 <div id="context" class="context"></div>
                 <div class="question-header">
                     <h2 id="question-text" class="question-text"></h2>
-                    <button id="help-btn" class="help-btn" style="display: none;" title="Click for explanation">
+                    <button id="help-btn" class="help-btn" style="display: none;" title="Click for explanation" aria-label="More information">
                         <span class="help-icon">?</span>
                     </button>
                 </div>
-                <div id="test-link" class="test-link"></div>
+                <div id="test-link" class="helper-note" style="display: none;"></div>
+
+                <!-- Diagnostic Calculators Toolbar (Along the Way) -->
+                <div id="diagnostic-panel" class="diagnostic-panel" style="display: none;">
+                    <div class="diagnostic-header">🔎 Check Your Dataset First (Opens in New Tab)</div>
+                    <div id="diagnostic-subtext" class="diagnostic-subtext"></div>
+                    <div id="diagnostic-links" class="diagnostic-links"></div>
+                </div>
+
                 <div id="answers" class="answers"></div>
             </div>
 
             <!-- Result Card -->
             <div id="result-card" class="card result-card" style="display: none;">
-                <div class="result-icon">✓</div>
-                <h2>Recommended Test</h2>
-                <div id="test-name" class="test-name"></div>
+                <div class="result-header">
+                    <div class="result-icon">✓</div>
+                    <div class="result-label">Recommended Statistical Analysis</div>
+                    <div id="test-name" class="test-name"></div>
+                    <div id="test-tags" class="test-tag-row"></div>
+                </div>
+
+                <div class="calc-box">
+                    <div class="calc-box-title">🧮 Run Your Analysis & Supporting Checks (Verified Online Calculators)</div>
+                    <div id="calculator-link" class="calculator-link"></div>
+                </div>
+
                 <div id="conditions" class="conditions"></div>
-                <div id="calculator-link" class="calculator-link"></div>
-                <button id="restart-btn" class="btn btn-primary">Start Over</button>
+                <button id="restart-btn" class="btn btn-primary">↻ Start Over</button>
             </div>
 
             <!-- Navigation Buttons -->
@@ -52,26 +701,1036 @@
         </main>
 
         <footer>
-            <p>💡 Tip: Make sure to review all conditions and assumptions for your selected test</p>
+            <p>💡 DP ESS Criterion D Tip: Justify <strong>why</strong> your chosen test fits your data distribution, and interpret results at the <strong>α = 0.05 (95% confidence)</strong> significance level.</p>
         </footer>
     </div>
 
     <!-- Help Modal -->
-    <div id="help-modal" class="modal" style="display: none;">
+    <div id="help-modal" class="modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="modal-title"></h3>
-                <button class="modal-close" id="modal-close-btn">&times;</button>
+                <button class="modal-close" id="modal-close-btn" aria-label="Close modal">×</button>
             </div>
-            <div class="modal-body">
-                <p id="modal-content"></p>
-            </div>
+            <div class="modal-body" id="modal-content"></div>
             <div class="modal-footer">
                 <button class="btn btn-primary" id="modal-ok-btn">Got it!</button>
             </div>
         </div>
     </div>
 
-    <script src="js/app.js"></script>
+    <script>
+        // =========================================================================
+        // DECISION TREE QUESTIONS, DIAGNOSTIC TOOLS & VERIFIED CALCULATORS
+        // =========================================================================
+        const nodes = {
+            // STEP 1: INVESTIGATIVE AIM
+            start: {
+                type: "question",
+                crumb: "Investigative Aim",
+                context: "Step 1: Investigative Aim",
+                question: "What is the primary Investigative Aim of your ESS research question?",
+                note: "Not sure? Match your Independent Variable (IV) and Dependent Variable (DV) to one of the four aims below, or click <strong>?</strong> for guidance.",
+                diagnostics: {
+                    subtext: "Need to calculate basic descriptive statistics (Mean, Median, SD, IQR) before choosing an inferential test?",
+                    tools: [
+                        { label: "Descriptive Statistics Calculator (Mean, SD, IQR)", url: "https://statcalc.net/" }
+                    ]
+                },
+                helpTitle: "How to Identify Your Investigative Aim",
+                helpHtml: `
+                    <p>In DP ESS, your investigative aim is determined by your <strong>Independent Variable (IV)</strong> and <strong>Dependent Variable (DV)</strong>:</p>
+                    <ul>
+                        <li><strong>Association:</strong> Categorical IV + Categorical DV (counting frequencies in categories, e.g., species Present/Absent across two habitats).</li>
+                        <li><strong>Comparison:</strong> Categorical IV (distinct sites, groups, or treatments) + Quantitative DV (measurements or diversity indices).</li>
+                        <li><strong>Relationship:</strong> Continuous IV (e.g., pH, distance along a transect, temperature) + Continuous DV.</li>
+                        <li><strong>Trend Over Time:</strong> Continuous Time IV (4+ sequential time intervals, e.g., years or days) + Continuous DV.</li>
+                    </ul>
+                `,
+                answers: [
+                    {
+                        label: `<span class="aim-badge badge-assoc">Association</span> Association between categorical variables`,
+                        desc: "Both your IV and DV are categories recorded as raw counts/frequencies (e.g., tree bark Damaged vs. Undamaged at Near vs. Far trail sites, or whether two plant species appear together).",
+                        next: "assoc_type",
+                        shortLabel: "Aim: Association"
+                    },
+                    {
+                        label: `<span class="aim-badge badge-comp">Comparison</span> Comparison between distinct groups or conditions`,
+                        desc: "Your IV is categorical (2 or more sites, treatments, or before/after conditions) and your DV is measured or ranked (e.g., leaf length at sheltered vs. exposed sites, or Simpson's Diversity Index across 3 zones).",
+                        next: "comp_datatype",
+                        shortLabel: "Aim: Comparison"
+                    },
+                    {
+                        label: `<span class="aim-badge badge-rel">Relationship</span> Relationship between two quantitative variables`,
+                        desc: "Both your IV and DV are continuous or ranked quantities along a gradient (e.g., water pH vs. root dry biomass, soil moisture % vs. plant height).",
+                        next: "rel_dv_check",
+                        shortLabel: "Aim: Relationship"
+                    },
+                    {
+                        label: `<span class="aim-badge badge-time">Trend Over Time</span> Continuous change or trend over time`,
+                        desc: "Your IV is continuous sequential time (4+ time intervals, such as years 1970–2025 or days 1–14) and your DV is a measured quantity (e.g., microplastic concentration or PM2.5 emissions over years).",
+                        next: "time_goal",
+                        shortLabel: "Aim: Trend Over Time"
+                    }
+                ]
+            },
+
+            // =========================================================================
+            // BRANCH 1: ASSOCIATION (CHI-SQUARED)
+            // =========================================================================
+            assoc_type: {
+                type: "question",
+                crumb: "Categorical Structure",
+                context: "Aim: Association • Categorical Counts",
+                question: "How are your categorical frequency counts structured?",
+                note: "Important: Chi-squared tests require <strong>raw frequency counts</strong> (number of quadrats, trees, or survey respondents)—not percentages, means, or continuous measurements.",
+                diagnostics: {
+                    subtext: "Have raw survey or quadrat observations and need to tally them into a frequency table or preview a clustered/stacked bar chart?",
+                    tools: [
+                        { label: "Bar Chart Maker (Clustered / Stacked)", url: "https://statcalc.net/charts/" },
+                        { label: "Check Expected Counts (2×2 to 5×5 Table)", url: "https://www.socscistatistics.com/tests/chisquare2/" }
+                    ]
+                },
+                helpTitle: "Two Types of Chi-Squared (χ²) Tests",
+                helpHtml: `
+                    <p>Both Chi-squared tests work on categorical count data (so parametric normality checks do not apply):</p>
+                    <ul>
+                        <li><strong>Chi-Squared Test of Independence (most common in ESS IAs):</strong> Uses a contingency table (rows × columns) with <em>two</em> categorical variables to test whether categories appear together more often than expected by chance.</li>
+                        <li><strong>Chi-Squared Goodness-of-Fit Test:</strong> Uses <em>one</em> categorical variable to test whether observed counts across categories match an expected ratio (such as an equal distribution across 4 habitat types).</li>
+                    </ul>
+                `,
+                answers: [
+                    {
+                        label: "Two categorical variables in a contingency table (rows × columns)",
+                        desc: "Testing if one categorical variable is associated with another (e.g., Grand Fir Present/Absent vs. Noble Fir Present/Absent; or Survey Age Group vs. Recycling Choice).",
+                        next: "res_chi_ind",
+                        shortLabel: "2 Categorical Variables"
+                    },
+                    {
+                        label: "One categorical variable compared against an expected distribution",
+                        desc: "Testing if counts across categories of a single variable differ from an equal or theoretical proportion (e.g., whether pollinator visits are equally distributed among 4 flower colors).",
+                        next: "res_chi_gof",
+                        shortLabel: "1 Variable vs. Expected"
+                    }
+                ]
+            },
+
+            // =========================================================================
+            // BRANCH 2: COMPARISON
+            // =========================================================================
+            comp_datatype: {
+                type: "question",
+                crumb: "DV Data Type",
+                context: "Aim: Comparison • Step 2",
+                question: "What type of data is your Dependent Variable (the outcome you measured)?",
+                note: "Parametric tests work with actual continuous values (means & standard deviations), while non-parametric tests work with ranks (order of values).",
+                helpTitle: "Continuous (Interval/Ratio) vs. Ordinal Data",
+                helpHtml: `
+                    <ul>
+                        <li><strong>Continuous / Metric (Interval or Ratio):</strong> Measurements where every unit interval is equal—such as mass (g), length (mm), temperature (°C), dissolved oxygen (mg/L), time (s), or calculated diversity indices. These <em>can</em> use parametric tests if normally distributed.</li>
+                        <li><strong>Ordinal (Ranked / Rating Scale):</strong> Ordered categories or subjective scales where intervals aren't strictly equal—such as a 1–5 Likert survey scale ("Strongly Disagree" to "Strongly Agree") or visual abundance scales (Rare, Occasional, Frequent). Ordinal data <strong>requires a non-parametric test</strong>.</li>
+                    </ul>
+                    <p><em>Note: If your DV is actually raw counts in unordered categories (Nominal, e.g., Damaged vs. Not Damaged), go back and select <strong>Association</strong> for a Chi-Squared test!</em></p>
+                `,
+                answers: [
+                    {
+                        label: "Continuous / Metric measurements (Interval or Ratio)",
+                        desc: "Quantitative measurements on a consistent scale with units (e.g., biomass in grams, leaf length in mm, temperature in °C, reaction time, Simpson's Diversity Index).",
+                        next: "comp_groups_metric",
+                        shortLabel: "Continuous DV"
+                    },
+                    {
+                        label: "Ordinal data (Ranked values or rating scales)",
+                        desc: "Ordered scores or survey rating scales (e.g., 1–5 Likert attitude scores, ranked pollution severity). Routes directly to non-parametric tests.",
+                        next: "comp_groups_ordinal",
+                        shortLabel: "Ordinal DV"
+                    }
+                ]
+            },
+
+            comp_groups_metric: {
+                type: "question",
+                crumb: "Groups & Design",
+                context: "Aim: Comparison • Groups & Sampling Design",
+                question: "How many groups/conditions are you comparing, and are they independent or paired?",
+                note: "<strong>Independent</strong> means separate samples in each group. <strong>Paired</strong> means measuring the exact same participants, beaches, or plots twice (e.g., Before vs. After).",
+                helpTitle: "Independent vs. Paired Designs & Group Count",
+                helpHtml: `
+                    <ul>
+                        <li><strong>2 Independent Groups:</strong> Two separate, unrelated samples (e.g., leaves from a sheltered site vs. an exposed site; participants on Diet A vs. Diet B).</li>
+                        <li><strong>2 Paired / Matched Groups:</strong> Repeated measurements on the <em>same</em> units at two points/conditions (e.g., litter counted on the same 12 beaches before and after a plastic bag ban; surveying the same students before and after an eco-campaign).</li>
+                        <li><strong>3 or More Independent Groups:</strong> Comparing 3+ distinct conditions or sites (e.g., O₂ production under Low, Medium, and High light intensity; height of Plant Species A, B, and C).</li>
+                    </ul>
+                `,
+                answers: [
+                    {
+                        label: "2 Independent Groups (unrelated samples)",
+                        desc: "Comparing two separate sites, species, or treatment/control groups where measurements are not matched one-to-one.",
+                        next: "comp_2ind_param",
+                        shortLabel: "2 Independent Groups"
+                    },
+                    {
+                        label: "2 Paired / Matched Groups (repeated measures)",
+                        desc: "Comparing the exact same participants, quadrats, or locations under two conditions (e.g., Before vs. After a policy or treatment).",
+                        next: "comp_2paired_param",
+                        shortLabel: "2 Paired Groups"
+                    },
+                    {
+                        label: "3 or More Independent Groups",
+                        desc: "Comparing three or more distinct sites, species, or categorical treatment levels (e.g., 500 lux vs. 1500 lux vs. 3000 lux).",
+                        next: "comp_3plus_param",
+                        shortLabel: "3+ Groups"
+                    }
+                ]
+            },
+
+            comp_groups_ordinal: {
+                type: "question",
+                crumb: "Groups & Design",
+                context: "Aim: Comparison • Ordinal Data (Non-Parametric)",
+                question: "How many groups/conditions are you comparing with your ordinal data?",
+                note: "Because your data is ordinal (ranks or rating scales), a non-parametric rank test is selected.",
+                diagnostics: {
+                    subtext: "Compare medians, quartiles (IQR), and spread across your groups visually:",
+                    tools: [
+                        { label: "Multi-Group Box Plot Maker", url: "https://statcalc.net/box-plot-calculator/" }
+                    ]
+                },
+                helpTitle: "Why Ordinal Data Uses Non-Parametric Tests",
+                helpHtml: `
+                    <p>Parametric tests calculate group <strong>means</strong> and <strong>standard deviations</strong>, which assume equal intervals between numbers. Because ordinal scales (like 1–5 survey ratings) represent rank order rather than exact metric distances, rank-based non-parametric tests are used instead.</p>
+                `,
+                answers: [
+                    {
+                        label: "2 Independent Groups (unrelated samples)",
+                        desc: "e.g., Comparing 1–5 environmental awareness ratings between two different age groups or schools.",
+                        next: "res_mann_whitney",
+                        shortLabel: "2 Independent Groups"
+                    },
+                    {
+                        label: "2 Paired / Matched Groups (before vs. after on same subjects)",
+                        desc: "e.g., Comparing 1–5 survey ratings from the exact same participants before and after watching a documentary.",
+                        next: "res_wilcoxon",
+                        shortLabel: "2 Paired Groups"
+                    },
+                    {
+                        label: "3 or More Independent Groups",
+                        desc: "e.g., Comparing ranked litter severity or survey scores across 3 or more neighborhoods.",
+                        next: "res_kruskal",
+                        shortLabel: "3+ Groups"
+                    }
+                ]
+            },
+
+            comp_2ind_param: {
+                type: "question",
+                crumb: "Parametric Check",
+                context: "Aim: Comparison • 2 Independent Groups",
+                question: "Does your dataset meet the suitability checks for a Parametric test?",
+                note: "Test <strong>both</strong> groups! In Shapiro-Wilk and Levene's test, <strong>p ≥ 0.05</strong> means the assumption (normality or equal variance) holds, whereas <strong>p < 0.05</strong> signals significant skew or unequal variance.",
+                diagnostics: {
+                    subtext: "Paste your two groups into these calculators to test normality, equal variances, skewness, and outliers before choosing:",
+                    tools: [
+                        { label: "Shapiro-Wilk Normality Test", url: "https://statcalc.net/shapiro-wilk-test-calculator/" },
+                        { label: "Levene's Equal Variance Test", url: "https://statcalc.net/levenes-test-calculator/" },
+                        { label: "Histogram Maker", url: "https://statcalc.net/histogram-maker/" },
+                        { label: "Side-by-Side Box Plot & Outliers", url: "https://statcalc.net/box-plot-calculator/" },
+                        { label: "Skewness Calculator", url: "https://statcalc.net/skewness-calculator/" }
+                    ]
+                },
+                helpTitle: "How to Check Parametric Suitability (2 Independent Groups)",
+                helpHtml: `
+                    <p>To justify an <strong>Independent Samples t-test</strong> in Criterion D, verify these assumptions using the diagnostic calculators:</p>
+                    <ul>
+                        <li><strong>1. Normality (<a href="https://statcalc.net/shapiro-wilk-test-calculator/" target="_blank" rel="noopener">Shapiro-Wilk Test</a> & <a href="https://statcalc.net/histogram-maker/" target="_blank" rel="noopener">Histogram</a>):</strong> Run Shapiro-Wilk on each group. If <strong>$p \\ge 0.05$</strong> (and histograms look roughly bell-shaped), normality is met. If <strong>$p < 0.05$</strong> in either group (or strong skew/outliers appear), switch to Mann-Whitney U.</li>
+                        <li><strong>2. Equal Variances (<a href="https://statcalc.net/levenes-test-calculator/" target="_blank" rel="noopener">Levene's Test</a>):</strong> Tests whether spread ($s^2$ / SD) is similar across both groups. If <strong>$p \\ge 0.05$</strong>, variances are not significantly different.</li>
+                        <li><strong>3. Sample Size Guideline:</strong> Larger samples (typically $n \\approx 30+$ per group) make parametric tests much more reliable; small or heavily skewed samples are better suited to Mann-Whitney U.</li>
+                    </ul>
+                `,
+                answers: [
+                    {
+                        label: "Yes — Both groups are approximately normal (Shapiro-Wilk p ≥ 0.05 / bell-shaped), have similar variances (Levene's p ≥ 0.05), and no extreme outliers",
+                        desc: "Symmetrical distribution for both groups and comparable standard deviations. → Parametric (Independent Samples t-test)",
+                        next: "res_ind_ttest",
+                        shortLabel: "Parametric Suitable"
+                    },
+                    {
+                        label: "No (or Unsure) — Skewed distribution (Shapiro-Wilk p < 0.05), extreme outliers, very unequal variances, or small non-normal sample",
+                        desc: "At least one group is skewed, contains strong outliers, or has very small n where normality cannot be verified. → Non-Parametric (Mann-Whitney U)",
+                        next: "res_mann_whitney",
+                        shortLabel: "Non-Parametric Suitable"
+                    }
+                ]
+            },
+
+            comp_2paired_param: {
+                type: "question",
+                crumb: "Parametric Check",
+                context: "Aim: Comparison • 2 Paired Groups",
+                question: "Are the differences between your paired measurements (After − Before) suitable for a Parametric test?",
+                note: "First calculate <strong>Difference = Condition 2 − Condition 1</strong> for each pair (e.g., in Excel/Sheets), then paste that single column of differences into Shapiro-Wilk or the Outlier Calculator below.",
+                diagnostics: {
+                    subtext: "Paste your column of paired differences (After − Before) into these tools to check normality and outliers:",
+                    tools: [
+                        { label: "Shapiro-Wilk Normality Test (on Differences)", url: "https://statcalc.net/shapiro-wilk-test-calculator/" },
+                        { label: "Histogram Maker", url: "https://statcalc.net/histogram-maker/" },
+                        { label: "Outlier Calculator (IQR & Z-Score)", url: "https://statcalc.net/outlier-calculator/" },
+                        { label: "Skewness Calculator", url: "https://statcalc.net/skewness-calculator/" }
+                    ]
+                },
+                helpTitle: "Checking Normality for Paired Data",
+                helpHtml: `
+                    <p>In a paired investigation (such as litter counted on the same 12 beaches before and after a plastic bag ban), normality applies to the <strong>pair-by-pair differences</strong> ($d_i = x_{\\text{after}} - x_{\\text{before}}$):</p>
+                    <ul>
+                        <li><strong>Parametric (Paired t-test):</strong> Shapiro-Wilk on the differences gives <strong>$p \\ge 0.05$</strong>, and the histogram of differences looks roughly symmetrical/bell-shaped without extreme outliers.</li>
+                        <li><strong>Non-Parametric (Wilcoxon Signed-Rank):</strong> Shapiro-Wilk gives <strong>$p < 0.05$</strong>, or the differences are strongly skewed / pulled by large outliers (especially common in smaller samples like $n = 10\\text{–}15$ pairs).</li>
+                    </ul>
+                `,
+                answers: [
+                    {
+                        label: "Yes — Pair differences (After − Before) are approximately normal (Shapiro-Wilk p ≥ 0.05) without major outliers",
+                        desc: "Differences form a roughly symmetrical bell curve around the mean change. → Parametric (Paired Samples t-test)",
+                        next: "res_paired_ttest",
+                        shortLabel: "Parametric Suitable"
+                    },
+                    {
+                        label: "No — Pair differences are skewed (Shapiro-Wilk p < 0.05), have strong outliers, or come from a small non-normal sample",
+                        desc: "Histogram of differences is lopsided or distorted by extreme values. → Non-Parametric (Wilcoxon Signed-Rank)",
+                        next: "res_wilcoxon",
+                        shortLabel: "Non-Parametric Suitable"
+                    }
+                ]
+            },
+
+            comp_3plus_param: {
+                type: "question",
+                crumb: "Parametric Check",
+                context: "Aim: Comparison • 3+ Independent Groups",
+                question: "Do all 3+ groups meet the suitability checks for a Parametric test?",
+                note: "Check normality for <strong>every</strong> group and test equality of variances across all groups using Levene's test. Equal sample sizes across groups are also ideal for Tukey's HSD post-hoc test.",
+                diagnostics: {
+                    subtext: "Test your 3+ groups for normality (Shapiro-Wilk) and equal variances (Levene's Test) before choosing ANOVA vs. Kruskal-Wallis:",
+                    tools: [
+                        { label: "Shapiro-Wilk Normality Test (Supports Multi-Group Upload)", url: "https://statcalc.net/shapiro-wilk-test-calculator/" },
+                        { label: "Levene's Equal Variance Test (SocSciStatistics)", url: "https://www.socscistatistics.com/tests/levene/" },
+                        { label: "Levene's Test (StatCalc)", url: "https://statcalc.net/levenes-test-calculator/" },
+                        { label: "Multi-Group Box Plot Maker", url: "https://statcalc.net/box-plot-calculator/" }
+                    ]
+                },
+                helpTitle: "Parametric vs. Non-Parametric Checklist (3+ Groups)",
+                helpHtml: `
+                    <ul>
+                        <li><strong>Parametric (One-Way ANOVA + Tukey):</strong> Every group passes normality (Shapiro-Wilk $p \\ge 0.05$ / bell-shaped histograms) AND Levene's test confirms equal variances across groups ($p \\ge 0.05$).</li>
+                        <li><strong>Non-Parametric (Kruskal-Wallis + Dunn's Post-Hoc):</strong> One or more groups are skewed (Shapiro-Wilk $p < 0.05$), contain extreme outliers, have unequal variances (Levene's $p < 0.05$), or have small sample sizes where normality doesn't hold.</li>
+                    </ul>
+                `,
+                answers: [
+                    {
+                        label: "Yes — All groups are approximately normal (Shapiro-Wilk p ≥ 0.05) with equal variances (Levene's p ≥ 0.05)",
+                        desc: "e.g., Measuring 30–40 plants per species across 3 species where histograms for all three groups are bell-shaped and SDs are similar. → Parametric (ANOVA + Tukey)",
+                        next: "res_anova",
+                        shortLabel: "Parametric Suitable"
+                    },
+                    {
+                        label: "No — One or more groups are skewed, have outliers, unequal variances, or small non-normal samples",
+                        desc: "Rank-based comparison across 3+ groups without assuming normal bell curves. → Non-Parametric (Kruskal-Wallis + Post-Hoc)",
+                        next: "res_kruskal",
+                        shortLabel: "Non-Parametric Suitable"
+                    }
+                ]
+            },
+
+            // =========================================================================
+            // BRANCH 3: RELATIONSHIP
+            // =========================================================================
+            rel_dv_check: {
+                type: "question",
+                crumb: "Scatter Plot Shape",
+                context: "Aim: Relationship • Continuous IV & DV",
+                question: "Plot your paired X and Y data on a scatter plot. What pattern do the points follow?",
+                note: "Correlation tests require a <strong>monotonic</strong> pattern (as X increases, Y consistently moves in one general direction—either rising or falling). <em>If your DV is categorical counts, bin your IV into categories and switch to Aim: Association (Chi-Squared).</em>",
+                diagnostics: {
+                    subtext: "Paste your X and Y columns into the Scatter Plot Maker to inspect whether your pattern is linear, curved-monotonic, or peaked:",
+                    tools: [
+                        { label: "Scatter Plot Maker (with Line of Best Fit & R²)", url: "https://statcalc.net/scatter-plot-maker/" }
+                    ]
+                },
+                helpTitle: "Linear vs. Monotonic Curve vs. Non-Monotonic Data",
+                helpHtml: `
+                    <ul>
+                        <li><strong>Linear & Monotonic:</strong> Points cluster along a straight line (rising or falling at a steady rate).</li>
+                        <li><strong>Curved & Monotonic:</strong> As $X$ increases, $Y$ consistently increases (or consistently decreases), following an exponential, logarithmic, or levelling-off curve rather than a straight line. Pearson's $r$ underestimates curves, whereas <strong>Spearman's rank</strong> captures monotonic curves accurately.</li>
+                        <li><strong>Non-Monotonic (Peaked / U-shaped):</strong> $Y$ rises to an optimum peak and then falls (e.g., plant growth across wide pH/temperature extremes). Standard correlation tests ($r$ and $\\rho$) lose validity here.</li>
+                    </ul>
+                `,
+                answers: [
+                    {
+                        label: "Linear pattern (points follow a roughly straight line)",
+                        desc: "As X increases, Y increases (or decreases) steadily along a straight trendline.",
+                        next: "rel_linear_check",
+                        shortLabel: "Linear Pattern"
+                    },
+                    {
+                        label: "Monotonic curve (consistently rising or falling in a curve, OR ranked/ordinal variables)",
+                        desc: "e.g., An exponential or levelling-off curve where Y moves in one direction as X increases, without peaking and reversing.",
+                        next: "res_spearman",
+                        shortLabel: "Monotonic Curve / Ranked"
+                    },
+                    {
+                        label: "Non-monotonic curve (rises to a peak and falls, or U-shaped)",
+                        desc: "Direction reverses partway across the X-axis, so a single correlation coefficient would be misleading.",
+                        next: "res_non_monotonic",
+                        shortLabel: "Non-Monotonic Curve"
+                    }
+                ]
+            },
+
+            rel_linear_check: {
+                type: "question",
+                crumb: "Outliers & Purpose",
+                context: "Aim: Relationship • Linear Pattern",
+                question: "Check your linear dataset for extreme outliers/normality and confirm your analytical goal:",
+                note: "Pearson's <em>r</em> is strongly pulled by unusual extreme values (like one anomalous trial), whereas Spearman's rank is robust to outliers.",
+                diagnostics: {
+                    subtext: "Check your X and Y variables (or trial values) for extreme outliers and normality before choosing Pearson vs. Spearman:",
+                    tools: [
+                        { label: "Outlier Calculator (IQR & Z-Score)", url: "https://statcalc.net/outlier-calculator/" },
+                        { label: "Grubbs Outlier Test (SocSciStatistics)", url: "https://www.socscistatistics.com/tests/grubbs/" },
+                        { label: "Shapiro-Wilk Normality Test", url: "https://statcalc.net/shapiro-wilk-test-calculator/" },
+                        { label: "Scatter Plot Maker", url: "https://statcalc.net/scatter-plot-maker/" }
+                    ]
+                },
+                helpTitle: "Pearson (r) vs. Spearman (ρ) vs. Coefficient of Determination (R²)",
+                helpHtml: `
+                    <ul>
+                        <li><strong>Pearson Correlation ($r$):</strong> Parametric test measuring the strength, direction ($-1$ to $+1$), and <strong>statistical significance (validity)</strong> of a linear correlation. Requires continuous variables, roughly normal distributions/residuals, and <em>no extreme outliers</em>.</li>
+                        <li><strong>Spearman Rank ($\\rho$ or $r_s$):</strong> Non-parametric rank test ($-1$ to $+1$). Choose this even on roughly linear data if an <strong>extreme outlier</strong> or skewed distribution would distort Pearson's $r$.</li>
+                        <li><strong>Coefficient of Determination ($R^2$) / Linear Regression:</strong> Measures <strong>model fit / reliability</strong>—the % of variance in $Y$ naturally explained by $X$ ($0$ to $1$), and gives a predictive equation. Because $R^2$ alone does <em>not</em> test statistical significance, Relationship IAs typically pair $R^2$ with Pearson's $r$!</li>
+                    </ul>
+                `,
+                answers: [
+                    {
+                        label: "Clean linear data (no extreme outliers, normal distribution) — Test correlation strength & significance (+ R²)",
+                        desc: "Both variables are continuous and free of extreme outliers. Routes to Pearson's r (paired with R² for explained variance).",
+                        next: "res_pearson",
+                        shortLabel: "Clean Linear (Parametric)"
+                    },
+                    {
+                        label: "Contains extreme outlier(s) or skewed/ranked values — Test correlation strength & significance",
+                        desc: "e.g., One trial has an extreme value (like 2.45 g vs. 1.15–1.40 g) that would distort Pearson's r. Routes to Spearman's Rank.",
+                        next: "res_spearman",
+                        shortLabel: "Outliers / Skewed (Non-Parametric)"
+                    },
+                    {
+                        label: "Specifically evaluating regression model fit (% variance explained) & predictive equation",
+                        desc: "Focuses on Linear Regression and the Coefficient of Determination (R²), with guidance on how it connects to Pearson's r.",
+                        next: "res_rsquared",
+                        shortLabel: "Model Fit (R²)"
+                    }
+                ]
+            },
+
+            // =========================================================================
+            // BRANCH 4: TREND OVER TIME
+            // =========================================================================
+            time_goal: {
+                type: "question",
+                crumb: "Time-Series Pattern",
+                context: "Aim: Trend Over Time • 4+ Sequential Time Intervals",
+                question: "When you plot your Dependent Variable against continuous time, what trend shape fits your dataset?",
+                note: "Note: If you only measured <strong>2 points in time</strong> (e.g., Before vs. After on the same sites), go back and choose <strong>Comparison → 2 Paired Groups</strong> instead!",
+                diagnostics: {
+                    subtext: "Plot your time-series values first to check whether change over time is linear or curved, and check for anomalous years/points:",
+                    tools: [
+                        { label: "Scatter / Trendline Plotter (with R²)", url: "https://statcalc.net/scatter-plot-maker/" },
+                        { label: "Line Chart Maker", url: "https://statcalc.net/charts/" },
+                        { label: "Outlier Calculator", url: "https://statcalc.net/outlier-calculator/" }
+                    ]
+                },
+                helpTitle: "Analyzing Continuous Trends Over Time in DP ESS",
+                helpHtml: `
+                    <p>When your IV is sequential time across <strong>4 or more intervals</strong> (e.g., annual emissions from 2010–2025 or weekly water quality across 8 weeks):</p>
+                    <ul>
+                        <li><strong>Linear Regression & $R^2$:</strong> Fits a straight trendline to quantify how much variation over time is explained by the linear trend ($R^2$) and lets you <strong>forecast future trends</strong>. Pair with descriptive processing (rate of change = slope, overall % change) and Pearson's $r$ / regression $p$-value if testing statistical significance.</li>
+                        <li><strong>Non-Linear Regression ($R^2$) + Spearman's Rank:</strong> Best when change over time follows an accelerating/exponential or quadratic curve (such as microplastic accumulation over decades).</li>
+                    </ul>
+                `,
+                answers: [
+                    {
+                        label: "Linear trend over time (steady rise or fall, model fit & forecasting future values)",
+                        desc: "Fits a straight line of best fit to calculate R², rate of change (slope), % change, and forecast future trends (can pair with Pearson's r for significance).",
+                        next: "res_time_linear",
+                        shortLabel: "Linear Time Trend"
+                    },
+                    {
+                        label: "Curved / Exponential trend over time (accelerating or levelling-off change)",
+                        desc: "Fits an exponential or quadratic curve with non-linear R² (and pairs with Spearman's Rank ρ if monotonic and testing significance, plus % change).",
+                        next: "res_time_nonlinear",
+                        shortLabel: "Curved Time Trend"
+                    }
+                ]
+            },
+
+            // =========================================================================
+            // RESULT NODES (ALL REQUIRED STATISTICAL TESTS WITH VERIFIED CALCULATORS)
+            // =========================================================================
+            res_ind_ttest: {
+                type: "result",
+                crumb: "Independent t-test",
+                name: "Independent Samples t-test (Unpaired t-test)",
+                categoryPill: { text: "Parametric Test", cls: "parametric" },
+                aimPill: "Aim: Comparison (2 Independent Groups)",
+                graph: "Bar Chart of group means with vertical ±1 Standard Deviation (SD) error bars (built in Excel using Custom Error Bars), OR Box-and-Whisker Plot.",
+                assumptions: [
+                    "<strong>2 Independent Groups:</strong> Measurements in Group A and Group B come from separate, unrelated samples (e.g., sheltered vs. exposed site).",
+                    "<strong>Continuous DV:</strong> Dependent variable is measured on an interval or ratio scale.",
+                    "<strong>Approximate Normality:</strong> Both groups show roughly bell-shaped histograms / Shapiro-Wilk $p \\ge 0.05$ without severe skew or extreme outliers (typically supported by larger samples, $n \\approx 30+$ per group).",
+                    "<strong>Equal Variances:</strong> Spread (SD / variance) is similar across both groups (Levene's test $p \\ge 0.05$; if variances differ, both calculators below also offer Welch's t-test)."
+                ],
+                interpretation: [
+                    "<strong>Null Hypothesis ($H_0$):</strong> There is no statistically significant difference in mean [DV] between [Group 1] and [Group 2].",
+                    "<strong>Alternative Hypothesis ($H_a$):</strong> There is a statistically significant difference in mean [DV] between [Group 1] and [Group 2].",
+                    "<strong>Decision Rule ($\\alpha = 0.05$):</strong> If $p < 0.05$ (or $|t| > t_{\\text{critical}}$), reject $H_0$ with <strong>95% confidence</strong>."
+                ],
+                links: [
+                    { label: "SocSciStatistics: Independent t-test Calculator", url: "https://www.socscistatistics.com/tests/studentttest/", style: "primary" },
+                    { label: "StatCalc: Independent Samples t-test (includes Levene's Test)", url: "https://statcalc.net/independent-samples-t-test-calculator/", style: "secondary-calc" },
+                    { label: "Verify Normality (Shapiro-Wilk)", url: "https://statcalc.net/shapiro-wilk-test-calculator/", style: "diag-calc" }
+                ]
+            },
+
+            res_mann_whitney: {
+                type: "result",
+                crumb: "Mann-Whitney U",
+                name: "Mann-Whitney U Test",
+                categoryPill: { text: "Non-Parametric Test", cls: "nonparametric" },
+                aimPill: "Aim: Comparison (2 Independent Groups)",
+                graph: "Box-and-Whisker Plot (ideal for displaying medians, IQR, and skew/outliers across both groups), OR Bar Chart with error bars.",
+                assumptions: [
+                    "<strong>2 Independent Groups:</strong> Two separate, unrelated groups or sampling sites.",
+                    "<strong>Data Type & Distribution:</strong> Continuous data that is <strong>skewed</strong> (Shapiro-Wilk $p < 0.05$) or contains <strong>outliers</strong>, small sample sizes where normality cannot be assumed, OR <strong>ordinal</strong> data (ranks / rating scales).",
+                    "<strong>Works with Ranks:</strong> Pools and ranks observations across both groups without assuming normal bell curves."
+                ],
+                interpretation: [
+                    "<strong>Null Hypothesis ($H_0$):</strong> There is no statistically significant difference in [DV] rank distributions/medians between [Group 1] and [Group 2].",
+                    "<strong>Alternative Hypothesis ($H_a$):</strong> There is a statistically significant difference in [DV] between [Group 1] and [Group 2].",
+                    "<strong>Decision Rule ($\\alpha = 0.05$):</strong> Reject $H_0$ with <strong>95% confidence</strong> if $U \\le U_{\\text{critical}}$ or $p < 0.05$."
+                ],
+                links: [
+                    { label: "SocSciStatistics: Mann-Whitney U Calculator", url: "https://www.socscistatistics.com/tests/mannwhitney/", style: "primary" },
+                    { label: "StatCalc: Mann-Whitney U Calculator (Step-by-Step)", url: "https://statcalc.net/mann-whitney-u-test-calculator/", style: "secondary-calc" },
+                    { label: "Side-by-Side Box Plot Maker", url: "https://statcalc.net/box-plot-calculator/", style: "diag-calc" }
+                ]
+            },
+
+            res_paired_ttest: {
+                type: "result",
+                crumb: "Paired t-test",
+                name: "Paired Samples t-test",
+                categoryPill: { text: "Parametric Test", cls: "parametric" },
+                aimPill: "Aim: Comparison (2 Paired / Matched Groups)",
+                graph: "Bar Chart comparing Condition 1 vs. Condition 2 means with ±1 SD error bars (or paired box/line plot illustrating before vs. after change).",
+                assumptions: [
+                    "<strong>Paired / Repeated Measures Design:</strong> The exact same participants, quadrats, or sampling sites are measured twice (e.g., Before vs. After a treatment or campaign).",
+                    "<strong>Continuous DV:</strong> Dependent variable is measured on an interval or ratio scale.",
+                    "<strong>Normally Distributed Differences:</strong> The pair-by-pair differences ($\\text{After} - \\text{Before}$) pass normality (Shapiro-Wilk $p \\ge 0.05$ / symmetrical bell curve) without extreme outliers."
+                ],
+                interpretation: [
+                    "<strong>Null Hypothesis ($H_0$):</strong> There is no statistically significant mean change/difference in [DV] between [Condition 1] and [Condition 2] ($\\mu_d = 0$).",
+                    "<strong>Alternative Hypothesis ($H_a$):</strong> There is a statistically significant mean change/difference in [DV] between [Condition 1] and [Condition 2].",
+                    "<strong>Decision Rule ($\\alpha = 0.05$):</strong> If $p < 0.05$ (or $|t| > t_{\\text{critical}}$ with $df = n - 1$), reject $H_0$ with <strong>95% confidence</strong>."
+                ],
+                links: [
+                    { label: "SocSciStatistics: Paired Samples t-test Calculator", url: "https://www.socscistatistics.com/tests/ttestdependent/", style: "primary" },
+                    { label: "StatCalc: Paired t-test Calculator (with Steps)", url: "https://statcalc.net/paired-t-test-calculator/", style: "secondary-calc" },
+                    { label: "Check Normality of Differences (Shapiro-Wilk)", url: "https://statcalc.net/shapiro-wilk-test-calculator/", style: "diag-calc" }
+                ]
+            },
+
+            res_wilcoxon: {
+                type: "result",
+                crumb: "Wilcoxon Signed-Rank",
+                name: "Wilcoxon Signed-Rank Test",
+                categoryPill: { text: "Non-Parametric Test", cls: "nonparametric" },
+                aimPill: "Aim: Comparison (2 Paired / Matched Groups)",
+                graph: "Box-and-Whisker Plot comparing the two paired conditions (or distribution of differences), highlighting medians and IQR.",
+                assumptions: [
+                    "<strong>Paired / Repeated Measures Design:</strong> Same beaches, plots, or survey respondents measured under two conditions (e.g., Before vs. After).",
+                    "<strong>Non-Normal Differences or Ordinal Data:</strong> Use when the pair differences ($\\text{After} - \\text{Before}$) are skewed (Shapiro-Wilk $p < 0.05$), have large outliers, come from a small non-normal sample, or use ordinal rating scales (e.g., 1–5 Likert scores)."
+                ],
+                interpretation: [
+                    "<strong>Null Hypothesis ($H_0$):</strong> There is no statistically significant change in [DV] between the paired conditions (median difference is zero).",
+                    "<strong>Alternative Hypothesis ($H_a$):</strong> There was a statistically significant change in [DV] between conditions.",
+                    "<strong>Decision Rule ($\\alpha = 0.05$):</strong> Reject $H_0$ with <strong>95% confidence</strong> if $W \\le W_{\\text{critical}}$ or $p < 0.05$."
+                ],
+                links: [
+                    { label: "SocSciStatistics: Wilcoxon Signed-Rank Calculator", url: "https://www.socscistatistics.com/tests/signedranks/", style: "primary" },
+                    { label: "StatCalc: Wilcoxon Signed-Rank Calculator (Step-by-Step)", url: "https://statcalc.net/wilcoxon-signed-rank-test-calculator/", style: "secondary-calc" },
+                    { label: "Box Plot Maker", url: "https://statcalc.net/box-plot-calculator/", style: "diag-calc" }
+                ]
+            },
+
+            res_anova: {
+                type: "result",
+                crumb: "ANOVA + Tukey",
+                name: "One-Way ANOVA, followed by Tukey’s HSD Post-Hoc Test",
+                categoryPill: { text: "Parametric Test + Post-Hoc", cls: "parametric" },
+                aimPill: "Aim: Comparison (3+ Independent Groups)",
+                graph: "Bar Chart of group means with vertical ±1 SD Custom Error Bars (in Excel), optionally annotated with Tukey significance letters (a, b, c).",
+                assumptions: [
+                    "<strong>3 or More Independent Groups:</strong> Comparing 3+ distinct categorical treatments, sites, or species.",
+                    "<strong>Continuous DV & Normality:</strong> Data in every group is continuous and approximately normally distributed (Shapiro-Wilk $p \\ge 0.05$ / bell-shaped histograms).",
+                    "<strong>Equal Variances & Sample Sizes:</strong> Variances are similar across groups (Levene's test $p \\ge 0.05$). Equal sample sizes per group are standard for Tukey's HSD."
+                ],
+                interpretation: [
+                    "<strong>Null Hypothesis ($H_0$):</strong> All group population means are equal ($\\mu_1 = \\mu_2 = \\mu_3 \\dots$); the IV has no significant effect on mean [DV].",
+                    "<strong>Alternative Hypothesis ($H_a$):</strong> At least one group has a statistically significant difference in mean [DV] (not all means are equal).",
+                    "<strong>Step 1 — Interpret ANOVA:</strong> If $F > F_{\\text{critical}}$ and $p < 0.05$, reject $H_0$ with <strong>95% confidence</strong>.",
+                    "<strong>Step 2 — Mandatory Tukey’s HSD Post-Hoc Test:</strong> ANOVA alone does <em>not</em> show which specific groups differ. IB ESS examiners expect you to follow a significant ANOVA with a <strong>Tukey HSD test</strong> to compare all pairs of means and identify which specific pairs differ."
+                ],
+                specialBox: {
+                    cls: "callout-warning",
+                    title: "⚠️ Examiner Expectation: Follow Significant ANOVA with Tukey's HSD!",
+                    text: "Both calculators above compute One-Way ANOVA and pairwise Tukey HSD comparisons automatically when p < 0.05. Present both your ANOVA summary table (SS, df, MS, F, p-value) and Tukey pairwise p-values in Criterion D."
+                },
+                links: [
+                    { label: "SocSciStatistics: One-Way ANOVA with Tukey HSD", url: "https://www.socscistatistics.com/tests/anova/", style: "primary" },
+                    { label: "StatCalc: One-Way ANOVA + Tukey HSD Post-Hoc", url: "https://statcalc.net/anova-calculator/", style: "secondary-calc" },
+                    { label: "Check Equal Variances (Levene's Test)", url: "https://www.socscistatistics.com/tests/levene/", style: "diag-calc" }
+                ]
+            },
+
+            res_kruskal: {
+                type: "result",
+                crumb: "Kruskal-Wallis + Post-Hoc",
+                name: "Kruskal-Wallis Test, followed by Post-Hoc Test (Dunn’s Test)",
+                categoryPill: { text: "Non-Parametric Test + Post-Hoc", cls: "nonparametric" },
+                aimPill: "Aim: Comparison (3+ Independent Groups)",
+                graph: "Box-and-Whisker Plot across all 3+ groups (displays medians, quartiles, skew, and outliers on one scale).",
+                assumptions: [
+                    "<strong>3 or More Independent Groups:</strong> Unrelated samples across 3+ sites, species, or conditions.",
+                    "<strong>Non-Normal or Ordinal Data:</strong> Suitable when one or more groups have skewed histograms (Shapiro-Wilk $p < 0.05$), extreme outliers, unequal variances (Levene's $p < 0.05$), small sample sizes, or ordinal/ranked DV scores."
+                ],
+                interpretation: [
+                    "<strong>Null Hypothesis ($H_0$):</strong> There is no statistically significant difference in [DV] rank distributions/medians across the groups.",
+                    "<strong>Alternative Hypothesis ($H_a$):</strong> At least one group differs significantly in [DV] from the others.",
+                    "<strong>Step 1 — Interpret Kruskal-Wallis:</strong> If $H > H_{\\text{critical}}$ (or $p < 0.05$), reject $H_0$ with <strong>95% confidence</strong>.",
+                    "<strong>Step 2 — Post-Hoc Pairwise Check (Dunn’s Test):</strong> Just like ANOVA requires Tukey, follow a significant Kruskal-Wallis test with <strong>Dunn’s post-hoc test</strong> (included automatically in the Statistics Kingdom calculator above) to identify which specific group pairs differ."
+                ],
+                links: [
+                    { label: "SocSciStatistics: Kruskal-Wallis H Calculator", url: "https://www.socscistatistics.com/tests/kruskal/", style: "primary" },
+                    { label: "Statistics Kingdom: Kruskal-Wallis + Dunn's Post-Hoc", url: "https://www.statskingdom.com/kruskal-wallis-calculator.html", style: "secondary-calc" },
+                    { label: "Multi-Group Box Plot Maker", url: "https://statcalc.net/box-plot-calculator/", style: "diag-calc" }
+                ]
+            },
+
+            res_chi_ind: {
+                type: "result",
+                crumb: "Chi-Squared (Independence)",
+                name: "Chi-Squared (χ²) Test of Independence",
+                categoryPill: { text: "Categorical Frequency Test", cls: "nonparametric" },
+                aimPill: "Aim: Association (2 Categorical Variables)",
+                graph: "100% Stacked Bar Chart OR Clustered Bar Chart comparing category frequencies/proportions.",
+                assumptions: [
+                    "<strong>Two Categorical Variables:</strong> Organised into an $r \\times c$ <strong>Contingency Table</strong> of observed counts ($O$), such as Presence/Absence of Species A vs. Species B, or Trail Distance (Near/Far) vs. Bark Damage (Damaged/Undamaged).",
+                    "<strong>Raw Counts Only:</strong> Cells must contain raw frequency counts (number of quadrats, trees, or respondents)—not percentages, averages, or continuous measurements.",
+                    "<strong>Expected Frequency Rule:</strong> Expected count $E = \\frac{\\text{Row Total} \\times \\text{Column Total}}{\\text{Grand Total}}$ should be <strong>$E \\ge 5$</strong> in at least 80% of cells and non-zero everywhere (if $E < 5$ in a $2\\times2$ table, consider Fisher's Exact Test).",
+                    "<strong>Independent Observations:</strong> Each counted individual/quadrat falls into only one cell."
+                ],
+                interpretation: [
+                    "<strong>Null Hypothesis ($H_0$):</strong> There is no significant association between [Categorical Variable 1] and [Categorical Variable 2] (variables are independent).",
+                    "<strong>Alternative Hypothesis ($H_a$):</strong> There is a statistically significant association between [Categorical Variable 1] and [Categorical Variable 2].",
+                    "<strong>Formula & Decision ($\\alpha = 0.05$):</strong> Calculate $\\chi^2 = \\sum \\frac{(O - E)^2}{E}$ with $df = (\\text{rows} - 1)(\\text{columns} - 1)$. If $\\chi^2 > \\chi^2_{\\text{critical}}$ (or $p < 0.05$), reject $H_0$ with <strong>95% confidence</strong>."
+                ],
+                links: [
+                    { label: "SocSciStatistics: Chi-Square Contingency Table (2×2 up to 5×5)", url: "https://www.socscistatistics.com/tests/chisquare2/", style: "primary" },
+                    { label: "SocSciStatistics: Quick 2×2 Chi-Square Table", url: "https://www.socscistatistics.com/tests/chisquare/", style: "secondary-calc" },
+                    { label: "StatCalc: Chi-Square Test (with Step-by-Step Working)", url: "https://statcalc.net/chi-square-test-calculator/", style: "secondary-calc" }
+                ]
+            },
+
+            res_chi_gof: {
+                type: "result",
+                crumb: "Chi-Squared (Goodness-of-Fit)",
+                name: "Chi-Squared (χ²) Goodness-of-Fit Test",
+                categoryPill: { text: "Categorical Frequency Test", cls: "nonparametric" },
+                aimPill: "Aim: Association / Distribution Fit (1 Categorical Variable)",
+                graph: "Bar Chart comparing Observed ($O$) vs. Expected ($E$) frequency counts across categories.",
+                assumptions: [
+                    "<strong>Single Categorical Variable:</strong> Comparing observed counts across $k$ categories against a known or equal expected distribution (e.g., equal counts across 4 habitat types: $E = \\text{Total} / k$).",
+                    "<strong>Raw Counts Only:</strong> Use raw counts (not percentages or means).",
+                    "<strong>Expected Frequency Rule:</strong> Expected frequency in each category should generally be <strong>$E \\ge 5$</strong>."
+                ],
+                interpretation: [
+                    "<strong>Null Hypothesis ($H_0$):</strong> There is no significant difference between the observed frequencies and the expected distribution.",
+                    "<strong>Alternative Hypothesis ($H_a$):</strong> Observed frequencies differ significantly from the expected distribution.",
+                    "<strong>Formula & Decision ($\\alpha = 0.05$):</strong> $\\chi^2 = \\sum \\frac{(O - E)^2}{E}$ with $df = k - 1$. Reject $H_0$ with <strong>95% confidence</strong> if $\\chi^2 > \\chi^2_{\\text{critical}}$ or $p < 0.05$."
+                ],
+                links: [
+                    { label: "SocSciStatistics: Chi-Square Goodness-of-Fit Calculator", url: "https://www.socscistatistics.com/tests/goodnessoffit/", style: "primary" },
+                    { label: "StatCalc: Chi-Square Goodness-of-Fit (Step-by-Step)", url: "https://statcalc.net/chi-square-goodness-of-fit-test-calculator/", style: "secondary-calc" }
+                ]
+            },
+
+            res_pearson: {
+                type: "result",
+                crumb: "Pearson (r) + R²",
+                name: "Pearson Correlation Coefficient (r) — paired with R²",
+                categoryPill: { text: "Parametric Correlation", cls: "parametric" },
+                aimPill: "Aim: Relationship (Linear)",
+                graph: "Scatter Plot of means (with vertical ±1 SD error bars in Excel) or raw data points + Linear Line of Best Fit.",
+                assumptions: [
+                    "<strong>Two Continuous Variables:</strong> Both IV ($X$) and DV ($Y$) are continuous interval/ratio measurements.",
+                    "<strong>Linear & Monotonic Relationship:</strong> Scatter plot follows a straight-line pattern (not curved or peaked).",
+                    "<strong>No Extreme Outliers & Approximate Normality:</strong> Pearson's $r$ is sensitive to extreme outliers, and variables/residuals should be roughly normally distributed."
+                ],
+                interpretation: [
+                    "<strong>Direction & Strength ($-1 \\le r \\le +1$):</strong> Sign ($+$ or $-$) shows direction. Values where <strong>$|r| > 0.7$</strong> ($0.7 < r \\le 1.0$ or $-1.0 \\le r < -0.7$) indicate a strong linear correlation; $0.3 < |r| < 0.7$ is weak-to-moderate; near $0$ indicates no linear correlation.",
+                    "<strong>Statistical Significance (Validity):</strong> Compare $|r|$ against the critical $r$-value (for $df = n - 2$ at $\\alpha = 0.05$) or check if $p < 0.05$ to reject $H_0$ (no significant linear correlation) with <strong>95% confidence</strong>.",
+                    "<strong>How $R^2$ Connects to Pearson ($r$):</strong> Display $R^2$ on your linear trendline! For simple linear regression, $R^2 = r^2$: Pearson's $r$ tests <strong>statistical significance (validity)</strong> and direction, whereas $R^2$ states <strong>model fit / reliability</strong> (% of variance in $Y$ explained by $X$)."
+                ],
+                links: [
+                    { label: "SocSciStatistics: Pearson r & R² Calculator", url: "https://www.socscistatistics.com/tests/pearson/", style: "primary" },
+                    { label: "StatCalc: Pearson Correlation Hypothesis Test (with Critical r & p-value)", url: "https://statcalc.net/pearsons-correlation-test-calculator/", style: "secondary-calc" },
+                    { label: "Scatter Plot & Trendline Maker", url: "https://statcalc.net/scatter-plot-maker/", style: "diag-calc" }
+                ]
+            },
+
+            res_spearman: {
+                type: "result",
+                crumb: "Spearman Rank (ρ)",
+                name: "Spearman’s Rank Correlation Coefficient (ρ or rₛ)",
+                categoryPill: { text: "Non-Parametric Correlation", cls: "nonparametric" },
+                aimPill: "Aim: Relationship (Monotonic)",
+                graph: "Scatter Plot (with vertical ±1 SD error bars if plotting trial means across IV levels) + appropriate Trendline.",
+                assumptions: [
+                    "<strong>Monotonic Relationship:</strong> As $X$ increases, $Y$ consistently moves in one general direction (either rising or falling)—works for <strong>non-linear monotonic curves</strong> (e.g., exponential) as well as linear data.",
+                    "<strong>Robust to Outliers & Skew:</strong> Ranks all values (giving tied values the average mid-rank), making it far less distorted by extreme trial outliers than Pearson's $r$.",
+                    "<strong>Data Types:</strong> Works on continuous data (skewed, curved, or with outliers) as well as ordinal/ranked variables."
+                ],
+                interpretation: [
+                    "<strong>Direction & Strength ($-1 \\le \\rho \\le +1$):</strong> Values close to $+1$ or $-1$ (typically $|\\rho| > 0.7$) show a strong positive or negative monotonic correlation.",
+                    "<strong>Hypotheses & Significance ($\\alpha = 0.05$):</strong> Compare $|\\rho|$ to the critical Spearman value (or check $p < 0.05$ with $df = n - 2$). If $p < 0.05$, reject $H_0$ with <strong>95% confidence</strong>—strong evidence of a monotonic relationship between [IV] and [DV]."
+                ],
+                links: [
+                    { label: "SocSciStatistics: Spearman's Rho & p-value Calculator", url: "https://www.socscistatistics.com/tests/spearman/", style: "primary" },
+                    { label: "StatCalc: Spearman Rank Calculator (Step-by-Step Tied Ranks)", url: "https://statcalc.net/spearman-correlation-coefficient-calculator/", style: "secondary-calc" },
+                    { label: "Scatter Plot Maker", url: "https://statcalc.net/scatter-plot-maker/", style: "diag-calc" }
+                ]
+            },
+
+            res_rsquared: {
+                type: "result",
+                crumb: "R² / Linear Regression",
+                name: "Coefficient of Determination (R²) & Linear Regression",
+                categoryPill: { text: "Model Fit & Variance Explained", cls: "model" },
+                aimPill: "Aim: Relationship / Model Fit",
+                graph: "Scatter Plot with Linear Line of Best Fit, displaying the regression equation ($\\hat{y} = b_0 + b_1x$) and $R^2$ value.",
+                assumptions: [
+                    "<strong>Two Continuous Variables:</strong> Continuous predictor ($X$) and continuous outcome ($Y$).",
+                    "<strong>Appropriate Trendline Shape:</strong> Linear regression assumes a straight-line trend without extreme leverage outliers (non-linear $R^2$ can be fitted to curves)."
+                ],
+                interpretation: [
+                    "<strong>What $R^2$ Measures ($0$ to $1$, or $0\\%$ to $100\\%$):</strong> Shows how closely data points fit the line of best fit—specifically, the <strong>percentage of variance in the Dependent Variable ($Y$) naturally explained by the Independent Variable ($X$)</strong>. (e.g., $R^2 = 0.90$ means $90\\%$ of variation in $Y$ is explained by $X$, while $10\\%$ is due to unmeasured factors).",
+                    "<strong>Predictive Value:</strong> A high $R^2$ indicates the regression line is a strong predictive model for estimating or forecasting $Y$ from $X$."
+                ],
+                specialBox: {
+                    cls: "callout-info",
+                    title: "📌 Criterion D Distinction: R² vs. Pearson’s r",
+                    text: "In DP ESS, R² measures goodness-of-fit (reliability of the model), NOT statistical significance (validity)! Both calculators above report R², the regression line equation, AND Pearson's r / p-value so you can report both model fit and statistical significance at α = 0.05."
+                },
+                links: [
+                    { label: "SocSciStatistics: Linear Regression (Equation, r & R²)", url: "https://www.socscistatistics.com/tests/regression/", style: "primary" },
+                    { label: "StatCalc: Linear Regression Calculator (with Graph, R² & ANOVA p-value)", url: "https://statcalc.net/linear-regression-calculator/", style: "secondary-calc" },
+                    { label: "SocSciStatistics: Pearson r Significance Test", url: "https://www.socscistatistics.com/tests/pearson/", style: "diag-calc" }
+                ]
+            },
+
+            res_non_monotonic: {
+                type: "result",
+                crumb: "Non-Linear R² / Split Peak",
+                name: "Non-Linear Regression (R²) — or Split Dataset at Peak",
+                categoryPill: { text: "Non-Monotonic Curve Strategy", cls: "model" },
+                aimPill: "Aim: Relationship (Non-Monotonic)",
+                graph: "Scatter Plot with a Quadratic / Polynomial Curved Line of Best Fit displaying non-linear $R^2$ (or two separate trendlines split at the optimum peak).",
+                assumptions: [
+                    "<strong>Why Not Single Pearson or Spearman?</strong> Both Pearson ($r$) and Spearman ($\\rho$) require a <strong>monotonic</strong> trend. When $Y$ rises to an optimum peak and then falls (e.g., plant growth across wide temperature/pH extremes), positive and negative slopes cancel out, making a single $r$ or $\\rho$ value misleading."
+                ],
+                interpretation: [
+                    "<strong>Option A — Fit a Non-Linear Curve ($R^2$):</strong> Fit a quadratic ($\\hat{y} = ax^2 + bx + c$) or cubic curve using the calculators above (or Excel) and interpret $R^2$ ($0$ to $1$) as the proportion of variation in your DV explained by the curved model.",
+                    "<strong>Option B — Split at the Peak:</strong> If ecologically justified, split the dataset at the optimum peak into two monotonic sections (rising phase and falling phase) and run <strong>Spearman’s $\\rho$</strong> or <strong>Pearson’s $r$</strong> separately on each half, or compare distinct IV levels as groups using <strong>ANOVA / Kruskal-Wallis</strong>."
+                ],
+                links: [
+                    { label: "StatCalc: Quadratic Regression Calculator (Equation, Vertex, R² & Graph)", url: "https://statcalc.net/quadratic-regression-calculator/", style: "primary" },
+                    { label: "StatCalc: Cubic Regression Calculator (S-Curves / Multi-Turn)", url: "https://statcalc.net/cubic-regression-calculator/", style: "secondary-calc" },
+                    { label: "SocSciStatistics: Spearman's Rho (if splitting at peak)", url: "https://www.socscistatistics.com/tests/spearman/", style: "diag-calc" }
+                ]
+            },
+
+            res_time_linear: {
+                type: "result",
+                crumb: "Linear Regression (R²) — Time",
+                name: "Linear Regression & Coefficient of Determination (R²) (+ Rate / % Change)",
+                categoryPill: { text: "Time-Series Regression & Forecasting", cls: "model" },
+                aimPill: "Aim: Trend Over Time (Linear)",
+                graph: "Line Graph or Time-Series Scatter Plot with a Linear Trendline, displaying the equation ($\\hat{y} = b_0 + b_1x$) and $R^2$.",
+                assumptions: [
+                    "<strong>Continuous Sequential Time IV:</strong> 4 or more sequential time points/intervals on the X-axis (e.g., years 1990–2025) and a continuous DV on the Y-axis.",
+                    "<strong>Linear Trend:</strong> Points follow a roughly straight upward or downward trajectory over time without major structural breaks."
+                ],
+                interpretation: [
+                    "<strong>Descriptive Processing:</strong> Calculate overall <strong>Percentage Change</strong> ($\\frac{\\text{Final} - \\text{Initial}}{\\text{Initial}} \\times 100$) and <strong>Rate of Change</strong> (slope $b_1$ of the linear regression line per unit time).",
+                    "<strong>Coefficient of Determination ($R^2$):</strong> Measures how closely the data fit the linear time trend ($0$ to $1$)—the % of variation in [DV] explained by the linear trend over time (a measure of <strong>model reliability</strong>).",
+                    "<strong>Forecasting Tool:</strong> When $R^2$ is high (close to $1$), the regression equation is a strong model for <strong>forecasting future trends</strong> beyond the measured time period.",
+                    "<strong>Testing Statistical Significance (Pairing):</strong> Because $R^2$ alone does not test statistical significance, also report <strong>Pearson’s $r$</strong> (or the regression slope $p$-value at $\\alpha = 0.05$, included in the StatCalc output) to confirm whether the linear time trend is statistically significant."
+                ],
+                links: [
+                    { label: "SocSciStatistics: Linear Regression (Equation, r, R² & Predictions)", url: "https://www.socscistatistics.com/tests/regression/", style: "primary" },
+                    { label: "StatCalc: Linear Regression Calculator (with Graph, R² & p-value)", url: "https://statcalc.net/linear-regression-calculator/", style: "secondary-calc" },
+                    { label: "Percentage Change Calculator (with Steps)", url: "https://statcalc.net/percentage-calculator/", style: "diag-calc" }
+                ]
+            },
+
+            res_time_nonlinear: {
+                type: "result",
+                crumb: "Non-Linear R² + Spearman",
+                name: "Non-Linear Regression (R²) (+ Spearman’s Rank ρ & % Change)",
+                categoryPill: { text: "Non-Linear Time-Series Model", cls: "model" },
+                aimPill: "Aim: Trend Over Time (Curved / Exponential)",
+                graph: "Time-Series Plot / Line Graph with an Exponential or Polynomial Line of Best Fit showing $R^2$ (include error bars if plotting interval means).",
+                assumptions: [
+                    "<strong>Continuous Sequential Time IV (4+ intervals):</strong> Change over time accelerates (exponential growth/decay, $\\hat{y} = ab^x$) or bends (quadratic, $\\hat{y} = ax^2 + bx + c$) rather than following a straight line."
+                ],
+                interpretation: [
+                    "<strong>Curved Model Fit ($R^2$):</strong> Fit an exponential or quadratic line of best fit and interpret $R^2$ ($0$ to $1$): e.g., $R^2 = 0.92$ indicates a close fit between data points and the curve ($92\\%$ of variance explained), making the curve a good model for predicting future trends.",
+                    "<strong>Descriptive Processing:</strong> Pair with overall <strong>% Change</strong> and interval-by-interval <strong>Rates of Change</strong> to show acceleration or deceleration over time.",
+                    "<strong>Testing Significance (Validity):</strong> Because $R^2$ measures model fit rather than hypothesis-test significance, if the curved time trend is consistently rising or falling (monotonic), pair it with <strong>Spearman’s Rank Correlation ($\\rho$)</strong> ($p < 0.05$) to confirm statistical significance!"
+                ],
+                links: [
+                    { label: "StatCalc: Exponential Regression Calculator (ŷ = abˣ & Predictions)", url: "https://statcalc.net/exponential-regression-calculator/", style: "primary" },
+                    { label: "StatCalc: Quadratic Regression Calculator (Curved R² & Graph)", url: "https://statcalc.net/quadratic-regression-calculator/", style: "secondary-calc" },
+                    { label: "SocSciStatistics: Spearman's Rho (for Monotonic Significance)", url: "https://www.socscistatistics.com/tests/spearman/", style: "secondary-calc" },
+                    { label: "Percentage Change Calculator", url: "https://statcalc.net/percentage-calculator/", style: "diag-calc" }
+                ]
+            }
+        };
+
+        // =========================================================================
+        // APPLICATION STATE & DOM CONTROLLERS
+        // =========================================================================
+        let historyStack = []; // Stores { nodeId, choiceLabel }
+        let currentNodeId = "start";
+
+        const breadcrumbEl      = document.getElementById("breadcrumb");
+        const questionCardEl    = document.getElementById("question-card");
+        const contextEl         = document.getElementById("context");
+        const questionTextEl    = document.getElementById("question-text");
+        const helpBtnEl         = document.getElementById("help-btn");
+        const helperNoteEl      = document.getElementById("test-link");
+        const diagPanelEl       = document.getElementById("diagnostic-panel");
+        const diagSubtextEl     = document.getElementById("diagnostic-subtext");
+        const diagLinksEl       = document.getElementById("diagnostic-links");
+        const answersEl         = document.getElementById("answers");
+
+        const resultCardEl      = document.getElementById("result-card");
+        const testNameEl        = document.getElementById("test-name");
+        const testTagsEl        = document.getElementById("test-tags");
+        const conditionsEl      = document.getElementById("conditions");
+        const calcLinkEl        = document.getElementById("calculator-link");
+
+        const backBtnEl         = document.getElementById("back-btn");
+        const startOverBtnEl    = document.getElementById("start-over-btn");
+        const restartBtnEl      = document.getElementById("restart-btn");
+
+        const modalEl           = document.getElementById("help-modal");
+        const modalTitleEl      = document.getElementById("modal-title");
+        const modalContentEl    = document.getElementById("modal-content");
+        const modalCloseBtn     = document.getElementById("modal-close-btn");
+        const modalOkBtn        = document.getElementById("modal-ok-btn");
+
+        function render() {
+            const node = nodes[currentNodeId];
+            renderBreadcrumbs(node);
+
+            if (node.type === "question") {
+                resultCardEl.style.display = "none";
+                questionCardEl.style.display = "block";
+
+                contextEl.textContent = node.context || "";
+                questionTextEl.textContent = node.question;
+
+                if (node.helpHtml) {
+                    helpBtnEl.style.display = "inline-flex";
+                } else {
+                    helpBtnEl.style.display = "none";
+                }
+
+                if (node.note) {
+                    helperNoteEl.innerHTML = node.note;
+                    helperNoteEl.style.display = "block";
+                } else {
+                    helperNoteEl.style.display = "none";
+                }
+
+                // Render Diagnostic Calculators Toolbar ("Along the Way")
+                if (node.diagnostics && node.diagnostics.tools && node.diagnostics.tools.length > 0) {
+                    diagSubtextEl.textContent = node.diagnostics.subtext || "";
+                    diagLinksEl.innerHTML = node.diagnostics.tools.map(tool => `
+                        <a class="diag-chip" href="${tool.url}" target="_blank" rel="noopener noreferrer">
+                            🧮 ${tool.label} ↗
+                        </a>
+                    `).join("");
+                    diagPanelEl.style.display = "block";
+                } else {
+                    diagPanelEl.style.display = "none";
+                }
+
+                answersEl.innerHTML = "";
+                node.answers.forEach((ans) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "answer-btn";
+                    btn.innerHTML = `
+                        <span class="answer-title">${ans.label}</span>
+                        <span class="answer-desc">${ans.desc}</span>
+                    `;
+                    btn.addEventListener("click", () => {
+                        historyStack.push({
+                            nodeId: currentNodeId,
+                            choiceLabel: ans.shortLabel || node.crumb
+                        });
+                        currentNodeId = ans.next;
+                        render();
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                    });
+                    answersEl.appendChild(btn);
+                });
+            } else if (node.type === "result") {
+                questionCardEl.style.display = "none";
+                resultCardEl.style.display = "block";
+
+                testNameEl.textContent = node.name;
+                testTagsEl.innerHTML = `
+                    <span class="pill ${node.categoryPill.cls}">${node.categoryPill.text}</span>
+                    <span class="pill">${node.aimPill}</span>
+                `;
+
+                calcLinkEl.innerHTML = (node.links || []).map(link => {
+                    const extraCls = link.style && link.style !== "primary" ? ` ${link.style}` : "";
+                    const icon = link.style === "diag-calc" ? "🔎" : "🧮";
+                    return `
+                        <a class="calc-anchor${extraCls}" href="${link.url}" target="_blank" rel="noopener noreferrer">
+                            ${icon} ${link.label} ↗
+                        </a>
+                    `;
+                }).join("");
+
+                let html = "";
+
+                if (node.specialBox) {
+                    html += `
+                        <div class="result-section ${node.specialBox.cls}">
+                            <h3>${node.specialBox.title}</h3>
+                            <p>${node.specialBox.text}</p>
+                        </div>
+                    `;
+                }
+
+                html += `
+                    <div class="result-section">
+                        <h3>📈 Recommended Criterion D Graph</h3>
+                        <p>${node.graph}</p>
+                    </div>
+                    <div class="result-section">
+                        <h3>✅ Key Conditions & Suitability Assumptions</h3>
+                        <ul>${node.assumptions.map(item => `<li>${item}</li>`).join("")}</ul>
+                    </div>
+                    <div class="result-section">
+                        <h3>📝 Hypotheses & Criterion D Interpretation</h3>
+                        <ul>${node.interpretation.map(item => `<li>${item}</li>`).join("")}</ul>
+                    </div>
+                `;
+                conditionsEl.innerHTML = html;
+            }
+
+            // Navigation button visibility
+            backBtnEl.style.display = historyStack.length > 0 ? "inline-block" : "none";
+            startOverBtnEl.style.display = (historyStack.length > 0 && node.type === "question") ? "inline-block" : "none";
+        }
+
+        function renderBreadcrumbs(currentNode) {
+            breadcrumbEl.innerHTML = "";
+            if (historyStack.length === 0) return;
+
+            historyStack.forEach((step, idx) => {
+                const span = document.createElement("span");
+                span.className = "crumb";
+                span.textContent = step.choiceLabel;
+                span.title = "Jump back to this step";
+                span.addEventListener("click", () => {
+                    currentNodeId = historyStack[idx].nodeId;
+                    historyStack = historyStack.slice(0, idx);
+                    render();
+                });
+                breadcrumbEl.appendChild(span);
+
+                const sep = document.createElement("span");
+                sep.className = "crumb-sep";
+                sep.textContent = "›";
+                breadcrumbEl.appendChild(sep);
+            });
+
+            const currentCrumb = document.createElement("span");
+            currentCrumb.className = "crumb current";
+            currentCrumb.textContent = currentNode.crumb;
+            breadcrumbEl.appendChild(currentCrumb);
+        }
+
+        // Back & Start Over Actions
+        backBtnEl.addEventListener("click", () => {
+            if (historyStack.length > 0) {
+                const prev = historyStack.pop();
+                currentNodeId = prev.nodeId;
+                render();
+            }
+        });
+
+        function resetTool() {
+            historyStack = [];
+            currentNodeId = "start";
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        startOverBtnEl.addEventListener("click", resetTool);
+        restartBtnEl.addEventListener("click", resetTool);
+
+        // Help Modal Actions
+        helpBtnEl.addEventListener("click", () => {
+            const node = nodes[currentNodeId];
+            if (!node || !node.helpHtml) return;
+            modalTitleEl.textContent = node.helpTitle || "Explanation";
+            modalContentEl.innerHTML = node.helpHtml;
+            modalEl.style.display = "flex";
+        });
+
+        function closeModal() {
+            modalEl.style.display = "none";
+        }
+
+        modalCloseBtn.addEventListener("click", closeModal);
+        modalOkBtn.addEventListener("click", closeModal);
+        modalEl.addEventListener("click", (e) => {
+            if (e.target === modalEl) closeModal();
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && modalEl.style.display === "flex") {
+                closeModal();
+            }
+        });
+
+        // Initialize
+        render();
+    </script>
 </body>
 </html>
