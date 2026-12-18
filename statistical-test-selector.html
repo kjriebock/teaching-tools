@@ -710,7 +710,7 @@
                 </div>
 
                 <div class="calc-box">
-                    <div class="calc-box-title">🧮 Run Your Analysis & Supporting Checks (Verified Online Calculators)</div>
+                    <div class="calc-box-title">🧮 Run Your Statistical Test (Verified Online Calculators)</div>
                     <div id="calculator-link" class="calculator-link"></div>
                 </div>
 
@@ -739,7 +739,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="modal-title"></h3>
-                <button class="modal-close" id="modal-close-btn" aria-label="Close modal">&times;</button>
+                <button class="modal-close" id="modal-close-btn" aria-label="Close modal">×</button>
             </div>
             <div class="modal-body" id="modal-content"></div>
             <div class="modal-footer">
@@ -751,7 +751,7 @@
     <script>
         // =========================================================================
         // DECISION TREE QUESTIONS, DIAGNOSTIC TOOLS & VERIFIED CALCULATORS
-        // (All math formatted with pure HTML/Unicode — zero unrendered LaTeX)
+        // (Chart creators restricted strictly to normality/distribution assessment)
         // =========================================================================
         const nodes = {
             // STEP 1: INVESTIGATIVE AIM
@@ -762,7 +762,7 @@
                 question: "What is the primary Investigative Aim of your ESS research question?",
                 note: "Not sure? Match your Independent Variable (IV) and Dependent Variable (DV) to one of the four aims below, or click <strong>?</strong> for guidance.",
                 diagnostics: {
-                    subtext: "Need to calculate basic descriptive statistics (Mean, Median, SD, IQR) before choosing an inferential test?",
+                    subtext: "Need to verify basic descriptive statistics (Mean, Median, SD, IQR) for your processed data table?",
                     tools: [
                         { label: "Descriptive Statistics Calculator (Mean, SD, IQR)", url: "https://statcalc.net/" }
                     ]
@@ -815,9 +815,8 @@
                 question: "How are your categorical frequency counts structured?",
                 note: "Important: Chi-squared tests require <strong>raw frequency counts</strong> (number of quadrats, trees, or survey respondents)—not percentages, means, or continuous measurements.",
                 diagnostics: {
-                    subtext: "Have raw survey or quadrat observations and need to preview a bar chart or check expected cell counts (E ≥ 5)?",
+                    subtext: "Have a contingency table ready and want to verify that your expected cell counts meet the E ≥ 5 requirement?",
                     tools: [
-                        { label: "Bar Chart Maker (Clustered / Stacked)", url: "https://statcalc.net/charts/" },
                         { label: "Check Expected Counts (2×2 to 5×5 Table)", url: "https://www.socscistatistics.com/tests/chisquare2/" }
                     ]
                 },
@@ -920,12 +919,6 @@
                 context: "Aim: Comparison • Ordinal Data (Non-Parametric)",
                 question: "How many groups/conditions are you comparing with your ordinal data?",
                 note: "Because your data is ordinal (ranks or rating scales), a non-parametric rank test is selected.",
-                diagnostics: {
-                    subtext: "Compare medians, quartiles (IQR), and spread across your groups visually:",
-                    tools: [
-                        { label: "Multi-Group Box Plot Maker", url: "https://statcalc.net/box-plot-calculator/" }
-                    ]
-                },
                 helpTitle: "Why Ordinal Data Uses Non-Parametric Tests",
                 helpHtml: `
                     <p>Parametric tests calculate group <strong>means</strong> and <strong>standard deviations</strong>, which assume equal intervals between numbers. Because ordinal scales (like 1–5 survey ratings) represent rank order rather than exact metric distances, rank-based non-parametric tests are used instead.</p>
@@ -957,22 +950,22 @@
                 crumb: "Parametric Check",
                 context: "Aim: Comparison • 2 Independent Groups",
                 question: "Does your dataset meet the suitability checks for a Parametric test?",
-                note: "Test <strong>both</strong> groups! In Shapiro-Wilk and Levene's test, <strong><i>p</i> ≥ 0.05</strong> means the assumption (normality or equal variance) holds, whereas <strong><i>p</i> &lt; 0.05</strong> signals significant skew or unequal variance.",
+                note: "Test <strong>both</strong> groups! In Shapiro-Wilk and Levene's test, <strong><i>p</i> ≥ 0.05</strong> means the assumption (normality or equal variance) holds, whereas <strong><i>p</i> < 0.05</strong> signals significant skew or unequal variance.",
                 diagnostics: {
-                    subtext: "Paste your two groups into these calculators to test normality, equal variances, skewness, and outliers before choosing:",
+                    subtext: "Paste your raw group values into these tools to assess normality (statistically and visually), equal variances, skewness, and outliers:",
                     tools: [
                         { label: "Shapiro-Wilk Normality Test", url: "https://statcalc.net/shapiro-wilk-test-calculator/" },
                         { label: "Levene's Equal Variance Test", url: "https://statcalc.net/levenes-test-calculator/" },
-                        { label: "Histogram Maker", url: "https://statcalc.net/histogram-maker/" },
-                        { label: "Side-by-Side Box Plot & Outliers", url: "https://statcalc.net/box-plot-calculator/" },
+                        { label: "Histogram Maker (Assess Normality)", url: "https://statcalc.net/histogram-maker/" },
+                        { label: "Box Plot Maker (Check Symmetry & Outliers)", url: "https://statcalc.net/box-plot-calculator/" },
                         { label: "Skewness Calculator", url: "https://statcalc.net/skewness-calculator/" }
                     ]
                 },
                 helpTitle: "How to Check Parametric Suitability (2 Independent Groups)",
                 helpHtml: `
-                    <p>To justify an <strong>Independent Samples t-test</strong> in Criterion D, verify these assumptions using the diagnostic calculators:</p>
+                    <p>To justify an <strong>Independent Samples t-test</strong> in Criterion D, verify these assumptions using the diagnostic tools:</p>
                     <ul>
-                        <li><strong>1. Normality (<a href="https://statcalc.net/shapiro-wilk-test-calculator/" target="_blank" rel="noopener">Shapiro-Wilk Test</a> &amp; <a href="https://statcalc.net/histogram-maker/" target="_blank" rel="noopener">Histogram</a>):</strong> Run Shapiro-Wilk on each group. If <strong><i>p</i> ≥ 0.05</strong> (and histograms look roughly bell-shaped), normality is met. If <strong><i>p</i> &lt; 0.05</strong> in either group (or strong skew/outliers appear), switch to Mann-Whitney U.</li>
+                        <li><strong>1. Normality (<a href="https://statcalc.net/shapiro-wilk-test-calculator/" target="_blank" rel="noopener">Shapiro-Wilk Test</a> & <a href="https://statcalc.net/histogram-maker/" target="_blank" rel="noopener">Histogram</a>):</strong> Run Shapiro-Wilk on each group. If <strong><i>p</i> ≥ 0.05</strong> (and histograms look roughly bell-shaped), normality is met. If <strong><i>p</i> < 0.05</strong> in either group (or strong skew/outliers appear), switch to Mann-Whitney U.</li>
                         <li><strong>2. Equal Variances (<a href="https://statcalc.net/levenes-test-calculator/" target="_blank" rel="noopener">Levene's Test</a>):</strong> Tests whether spread (<i>s</i>² / SD) is similar across both groups. If <strong><i>p</i> ≥ 0.05</strong>, variances are not significantly different.</li>
                         <li><strong>3. Sample Size Guideline:</strong> Larger samples (typically <i>n</i> ≈ 30+ per group) make parametric tests much more reliable; small or heavily skewed samples are better suited to Mann-Whitney U.</li>
                     </ul>
@@ -998,12 +991,12 @@
                 crumb: "Parametric Check",
                 context: "Aim: Comparison • 2 Paired Groups",
                 question: "Are the differences between your paired measurements (After − Before) suitable for a Parametric test?",
-                note: "First calculate <strong>Difference = Condition 2 − Condition 1</strong> for each pair (e.g., in Excel/Sheets), then paste that single column of differences into Shapiro-Wilk or the Outlier Calculator below.",
+                note: "First calculate <strong>Difference = Condition 2 − Condition 1</strong> for each pair (e.g., in Excel/Sheets), then paste that single column of differences into the normality/outlier tools below.",
                 diagnostics: {
-                    subtext: "Paste your column of paired differences (After − Before) into these tools to check normality and outliers:",
+                    subtext: "Paste your column of paired differences (After − Before) into these tools to check whether the differences are normally distributed:",
                     tools: [
                         { label: "Shapiro-Wilk Normality Test (on Differences)", url: "https://statcalc.net/shapiro-wilk-test-calculator/" },
-                        { label: "Histogram Maker", url: "https://statcalc.net/histogram-maker/" },
+                        { label: "Histogram Maker (Assess Normality of Differences)", url: "https://statcalc.net/histogram-maker/" },
                         { label: "Outlier Calculator (IQR & Z-Score)", url: "https://statcalc.net/outlier-calculator/" },
                         { label: "Skewness Calculator", url: "https://statcalc.net/skewness-calculator/" }
                     ]
@@ -1013,7 +1006,7 @@
                     <p>In a paired investigation (such as litter counted on the same 12 beaches before and after a plastic bag ban), normality applies to the <strong>pair-by-pair differences</strong> (<i>d<sub>i</sub></i> = <i>x</i><sub>after</sub> − <i>x</i><sub>before</sub>):</p>
                     <ul>
                         <li><strong>Parametric (Paired t-test):</strong> Shapiro-Wilk on the differences gives <strong><i>p</i> ≥ 0.05</strong>, and the histogram of differences looks roughly symmetrical/bell-shaped without extreme outliers.</li>
-                        <li><strong>Non-Parametric (Wilcoxon Signed-Rank):</strong> Shapiro-Wilk gives <strong><i>p</i> &lt; 0.05</strong>, or the differences are strongly skewed / pulled by large outliers (especially common in smaller samples like <i>n</i> = 10–15 pairs).</li>
+                        <li><strong>Non-Parametric (Wilcoxon Signed-Rank):</strong> Shapiro-Wilk gives <strong><i>p</i> < 0.05</strong>, or the differences are strongly skewed / pulled by large outliers (especially common in smaller samples like <i>n</i> = 10–15 pairs).</li>
                     </ul>
                 `,
                 answers: [
@@ -1039,19 +1032,20 @@
                 question: "Do all 3+ groups meet the suitability checks for a Parametric test?",
                 note: "Check normality for <strong>every</strong> group and test equality of variances across all groups using Levene's test. Equal sample sizes across groups are also ideal for Tukey's HSD post-hoc test.",
                 diagnostics: {
-                    subtext: "Test your 3+ groups for normality (Shapiro-Wilk) and equal variances (Levene's Test) before choosing ANOVA vs. Kruskal-Wallis:",
+                    subtext: "Test your 3+ groups for normality (Shapiro-Wilk / Histogram / Box Plot) and equal variances (Levene's Test) before choosing ANOVA vs. Kruskal-Wallis:",
                     tools: [
                         { label: "Shapiro-Wilk Normality Test (Supports Multi-Group Upload)", url: "https://statcalc.net/shapiro-wilk-test-calculator/" },
                         { label: "Levene's Equal Variance Test (SocSciStatistics)", url: "https://www.socscistatistics.com/tests/levene/" },
                         { label: "Levene's Test (StatCalc)", url: "https://statcalc.net/levenes-test-calculator/" },
-                        { label: "Multi-Group Box Plot Maker", url: "https://statcalc.net/box-plot-calculator/" }
+                        { label: "Histogram Maker (Assess Group Normality)", url: "https://statcalc.net/histogram-maker/" },
+                        { label: "Box Plot Maker (Check Symmetry & Outliers)", url: "https://statcalc.net/box-plot-calculator/" }
                     ]
                 },
                 helpTitle: "Parametric vs. Non-Parametric Checklist (3+ Groups)",
                 helpHtml: `
                     <ul>
                         <li><strong>Parametric (One-Way ANOVA + Tukey):</strong> Every group passes normality (Shapiro-Wilk <i>p</i> ≥ 0.05 / bell-shaped histograms) AND Levene's test confirms equal variances across groups (<i>p</i> ≥ 0.05).</li>
-                        <li><strong>Non-Parametric (Kruskal-Wallis + Dunn's Post-Hoc):</strong> One or more groups are skewed (Shapiro-Wilk <i>p</i> &lt; 0.05), contain extreme outliers, have unequal variances (Levene's <i>p</i> &lt; 0.05), or have small sample sizes where normality doesn't hold.</li>
+                        <li><strong>Non-Parametric (Kruskal-Wallis + Dunn's Post-Hoc):</strong> One or more groups are skewed (Shapiro-Wilk <i>p</i> < 0.05), contain extreme outliers, have unequal variances (Levene's <i>p</i> < 0.05), or have small sample sizes where normality doesn't hold.</li>
                     </ul>
                 `,
                 answers: [
@@ -1077,32 +1071,26 @@
                 type: "question",
                 crumb: "Scatter Plot Shape",
                 context: "Aim: Relationship • Continuous IV & DV",
-                question: "Plot your paired X and Y data on a scatter plot. What pattern do the points follow?",
+                question: "Look at the scatter plot of your processed data. What pattern do the data points follow?",
                 note: "Correlation tests require a <strong>monotonic</strong> pattern (as <i>X</i> increases, <i>Y</i> consistently moves in one general direction—either rising or falling). <em>If your DV is categorical counts, bin your IV into categories and switch to Aim: Association (Chi-Squared).</em>",
-                diagnostics: {
-                    subtext: "Paste your X and Y columns into the Scatter Plot Maker to inspect whether your pattern is linear, curved-monotonic, or peaked:",
-                    tools: [
-                        { label: "Scatter Plot Maker (with Line of Best Fit & R²)", url: "https://statcalc.net/scatter-plot-maker/" }
-                    ]
-                },
                 helpTitle: "Linear vs. Monotonic Curve vs. Non-Monotonic Data",
                 helpHtml: `
                     <ul>
-                        <li><strong>Linear &amp; Monotonic:</strong> Points cluster along a straight line (rising or falling at a steady rate).</li>
-                        <li><strong>Curved &amp; Monotonic:</strong> As <i>X</i> increases, <i>Y</i> consistently increases (or consistently decreases), following an exponential, logarithmic, or levelling-off curve rather than a straight line. Pearson's <i>r</i> underestimates curves, whereas <strong>Spearman's rank (ρ)</strong> captures monotonic curves accurately.</li>
+                        <li><strong>Linear & Monotonic:</strong> Points on your scatter plot cluster along a straight line (rising or falling at a steady rate).</li>
+                        <li><strong>Curved & Monotonic:</strong> As <i>X</i> increases, <i>Y</i> consistently increases (or consistently decreases), following an exponential, logarithmic, or levelling-off curve rather than a straight line. Pearson's <i>r</i> underestimates curves, whereas <strong>Spearman's rank (ρ)</strong> captures monotonic curves accurately (requires at least <strong>6 paired data points, <i>n</i> ≥ 6</strong>, with statistical power increasing as more pairs are supplied).</li>
                         <li><strong>Non-Monotonic (Peaked / U-shaped):</strong> <i>Y</i> rises to an optimum peak and then falls (e.g., plant growth across wide pH/temperature extremes). Standard correlation tests (<i>r</i> and ρ) lose validity here.</li>
                     </ul>
                 `,
                 answers: [
                     {
                         label: "Linear pattern (points follow a roughly straight line)",
-                        desc: "As X increases, Y increases (or decreases) steadily along a straight trendline.",
+                        desc: "As X increases, Y increases (or decreases) steadily along a straight trendline on your scatter plot.",
                         next: "rel_linear_check",
                         shortLabel: "Linear Pattern"
                     },
                     {
                         label: "Monotonic curve (consistently rising or falling in a curve, OR ranked/ordinal variables)",
-                        desc: "e.g., An exponential or levelling-off curve where Y moves in one direction as X increases, without peaking and reversing.",
+                        desc: "e.g., An exponential or levelling-off curve where Y moves in one direction as X increases, without peaking and reversing (requires ≥ 6 paired values).",
                         next: "res_spearman",
                         shortLabel: "Monotonic Curve / Ranked"
                     },
@@ -1120,21 +1108,20 @@
                 crumb: "Outliers & Purpose",
                 context: "Aim: Relationship • Linear Pattern",
                 question: "Check your linear dataset for extreme outliers/normality and confirm your analytical goal:",
-                note: "Pearson's <i>r</i> is strongly pulled by unusual extreme values (like one anomalous trial), whereas Spearman's rank is robust to outliers.",
+                note: "Pearson's <i>r</i> is strongly pulled by unusual extreme values (like one anomalous trial), whereas Spearman's rank is robust to outliers (requires at least <strong>6 paired observations, <i>n</i> ≥ 6</strong>, with greater statistical power as more pairs are included).",
                 diagnostics: {
-                    subtext: "Check your X and Y variables (or trial values) for extreme outliers and normality before choosing Pearson vs. Spearman:",
+                    subtext: "Test your X and Y variables (or trial values) statistically for extreme outliers and normality before choosing Pearson vs. Spearman:",
                     tools: [
                         { label: "Outlier Calculator (IQR & Z-Score)", url: "https://statcalc.net/outlier-calculator/" },
                         { label: "Grubbs Outlier Test (SocSciStatistics)", url: "https://www.socscistatistics.com/tests/grubbs/" },
-                        { label: "Shapiro-Wilk Normality Test", url: "https://statcalc.net/shapiro-wilk-test-calculator/" },
-                        { label: "Scatter Plot Maker", url: "https://statcalc.net/scatter-plot-maker/" }
+                        { label: "Shapiro-Wilk Normality Test", url: "https://statcalc.net/shapiro-wilk-test-calculator/" }
                     ]
                 },
                 helpTitle: "Pearson (r) vs. Spearman (ρ) vs. Coefficient of Determination (R²)",
                 helpHtml: `
                     <ul>
                         <li><strong>Pearson Correlation (<i>r</i>):</strong> Parametric test measuring the strength, direction (−1 to +1), and <strong>statistical significance (validity)</strong> of a linear correlation. Requires continuous variables, roughly normal distributions/residuals, and <em>no extreme outliers</em>.</li>
-                        <li><strong>Spearman Rank (ρ or <i>r</i><sub>s</sub>):</strong> Non-parametric rank test (−1 to +1). Choose this even on roughly linear data if an <strong>extreme outlier</strong> or skewed distribution would distort Pearson's <i>r</i>.</li>
+                        <li><strong>Spearman Rank (ρ or <i>r</i><sub>s</sub>):</strong> Non-parametric rank test (−1 to +1). Choose this even on roughly linear data if an <strong>extreme outlier</strong> or skewed distribution would distort Pearson's <i>r</i>. Requires at least <strong>6 pairs of data (<i>n</i> ≥ 6)</strong>, and the <strong>power of the test increases</strong> with the number of paired values supplied.</li>
                         <li><strong>Coefficient of Determination (<i>R</i>²) / Linear Regression:</strong> Measures <strong>model fit / reliability</strong>—the % of variance in <i>Y</i> naturally explained by <i>X</i> (0 to 1), and gives a predictive equation. Because <i>R</i>² alone does <em>not</em> test statistical significance, Relationship IAs typically pair <i>R</i>² with Pearson's <i>r</i>!</li>
                     </ul>
                 `,
@@ -1147,7 +1134,7 @@
                     },
                     {
                         label: "Contains extreme outlier(s) or skewed/ranked values — Test correlation strength & significance",
-                        desc: "e.g., One trial has an extreme value (like 2.45 g vs. 1.15–1.40 g) that would distort Pearson's r. Routes to Spearman's Rank.",
+                        desc: "e.g., One trial has an extreme value (like 2.45 g vs. 1.15–1.40 g) that would distort Pearson's r (requires at least 6 paired data points). Routes to Spearman's Rank.",
                         next: "res_spearman",
                         shortLabel: "Outliers / Skewed (Non-Parametric)"
                     },
@@ -1167,34 +1154,32 @@
                 type: "question",
                 crumb: "Time-Series Pattern",
                 context: "Aim: Trend Over Time • 4+ Sequential Time Intervals",
-                question: "When you plot your Dependent Variable against continuous time, what trend shape fits your dataset?",
+                question: "Look at your time-series graph of processed data. What trend shape fits your dataset?",
                 note: "Note: If you only measured <strong>2 points in time</strong> (e.g., Before vs. After on the same sites), go back and choose <strong>Comparison → 2 Paired Groups</strong> instead!",
                 diagnostics: {
-                    subtext: "Plot your time-series values first to check whether change over time is linear or curved, and check for anomalous years/points:",
+                    subtext: "Need to check whether an unusual year or time interval is a statistical outlier?",
                     tools: [
-                        { label: "Scatter / Trendline Plotter (with R²)", url: "https://statcalc.net/scatter-plot-maker/" },
-                        { label: "Line Chart Maker", url: "https://statcalc.net/charts/" },
-                        { label: "Outlier Calculator", url: "https://statcalc.net/outlier-calculator/" }
+                        { label: "Outlier Calculator (IQR & Z-Score)", url: "https://statcalc.net/outlier-calculator/" }
                     ]
                 },
                 helpTitle: "Analyzing Continuous Trends Over Time in DP ESS",
                 helpHtml: `
                     <p>When your IV is sequential time across <strong>4 or more intervals</strong> (e.g., annual emissions from 2010–2025 or weekly water quality across 8 weeks):</p>
                     <ul>
-                        <li><strong>Linear Regression &amp; <i>R</i>²:</strong> Fits a straight trendline to quantify how much variation over time is explained by the linear trend (<i>R</i>²) and lets you <strong>forecast future trends</strong>. Pair with descriptive processing (rate of change = slope, overall % change) and Pearson's <i>r</i> / regression <i>p</i>-value if testing statistical significance.</li>
-                        <li><strong>Non-Linear Regression (<i>R</i>²) + Spearman's Rank:</strong> Best when change over time follows an accelerating/exponential or quadratic curve (such as microplastic accumulation over decades).</li>
+                        <li><strong>Linear Regression & <i>R</i>²:</strong> Fits a straight trendline to quantify how much variation over time is explained by the linear trend (<i>R</i>²) and lets you <strong>forecast future trends</strong>. Pair with descriptive processing (rate of change = slope, overall % change) and Pearson's <i>r</i> / regression <i>p</i>-value if testing statistical significance.</li>
+                        <li><strong>Non-Linear Regression (<i>R</i>²) + Spearman's Rank:</strong> Best when your plotted time series follows an accelerating/exponential or quadratic curve (such as microplastic accumulation over decades). Note that if pairing with Spearman's Rank to test significance, at least <strong>6 paired time-series values (<i>n</i> ≥ 6)</strong> are required.</li>
                     </ul>
                 `,
                 answers: [
                     {
                         label: "Linear trend over time (steady rise or fall, model fit & forecasting future values)",
-                        desc: "Fits a straight line of best fit to calculate R², rate of change (slope), % change, and forecast future trends (can pair with Pearson's r for significance).",
+                        desc: "Your plotted points follow a roughly straight trajectory over time; calculates R², rate of change (slope), % change, and forecasts future trends.",
                         next: "res_time_linear",
                         shortLabel: "Linear Time Trend"
                     },
                     {
                         label: "Curved / Exponential trend over time (accelerating or levelling-off change)",
-                        desc: "Fits an exponential or quadratic curve with non-linear R² (and pairs with Spearman's Rank ρ if monotonic and testing significance, plus % change).",
+                        desc: "Your plotted points follow an exponential or curved trajectory; calculates non-linear R² (and pairs with Spearman's Rank ρ if monotonic and n ≥ 6, plus % change).",
                         next: "res_time_nonlinear",
                         shortLabel: "Curved Time Trend"
                     }
@@ -1202,7 +1187,7 @@
             },
 
             // =========================================================================
-            // RESULT NODES (ALL REQUIRED STATISTICAL TESTS WITH CLEAN HTML MATH)
+            // RESULT NODES (NO CHART CREATOR LINKS — STATISTICAL CALCULATORS ONLY)
             // =========================================================================
             res_ind_ttest: {
                 type: "result",
@@ -1220,7 +1205,7 @@
                 interpretation: [
                     "<strong>Null Hypothesis (<i>H</i><sub>0</sub>):</strong> There is no statistically significant difference in mean [DV] between [Group 1] and [Group 2] (<span class='math-expr'>μ<sub>1</sub> = μ<sub>2</sub></span>).",
                     "<strong>Alternative Hypothesis (<i>H</i><sub>a</sub>):</strong> There is a statistically significant difference in mean [DV] between [Group 1] and [Group 2] (<span class='math-expr'>μ<sub>1</sub> ≠ μ<sub>2</sub></span>).",
-                    "<strong>Decision Rule (α = 0.05):</strong> If <span class='math-expr'><i>p</i> &lt; 0.05</span> (or <span class='math-expr'>|<i>t</i>| &gt; <i>t</i><sub>critical</sub></span>), reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong>."
+                    "<strong>Decision Rule (α = 0.05):</strong> If <span class='math-expr'><i>p</i> < 0.05</span> (or <span class='math-expr'>|<i>t</i>| > <i>t</i><sub>critical</sub></span>), reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong>."
                 ],
                 links: [
                     { label: "SocSciStatistics: Independent t-test Calculator", url: "https://www.socscistatistics.com/tests/studentttest/", style: "primary" },
@@ -1238,18 +1223,17 @@
                 graph: "Box-and-Whisker Plot (ideal for displaying medians, IQR, and skew/outliers across both groups), OR Bar Chart with error bars.",
                 assumptions: [
                     "<strong>2 Independent Groups:</strong> Two separate, unrelated groups or sampling sites.",
-                    "<strong>Data Type &amp; Distribution:</strong> Continuous data that is <strong>skewed</strong> (Shapiro-Wilk <span class='math-expr'><i>p</i> &lt; 0.05</span>) or contains <strong>outliers</strong>, small sample sizes where normality cannot be assumed, OR <strong>ordinal</strong> data (ranks / rating scales).",
+                    "<strong>Data Type & Distribution:</strong> Continuous data that is <strong>skewed</strong> (Shapiro-Wilk <span class='math-expr'><i>p</i> < 0.05</span>) or contains <strong>outliers</strong>, small sample sizes where normality cannot be assumed, OR <strong>ordinal</strong> data (ranks / rating scales).",
                     "<strong>Works with Ranks:</strong> Pools and ranks observations across both groups without assuming normal bell curves."
                 ],
                 interpretation: [
                     "<strong>Null Hypothesis (<i>H</i><sub>0</sub>):</strong> There is no statistically significant difference in [DV] rank distributions/medians between [Group 1] and [Group 2].",
                     "<strong>Alternative Hypothesis (<i>H</i><sub>a</sub>):</strong> There is a statistically significant difference in [DV] between [Group 1] and [Group 2].",
-                    "<strong>Decision Rule (α = 0.05):</strong> Reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong> if <span class='math-expr'><i>U</i> ≤ <i>U</i><sub>critical</sub></span> or <span class='math-expr'><i>p</i> &lt; 0.05</span>."
+                    "<strong>Decision Rule (α = 0.05):</strong> Reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong> if <span class='math-expr'><i>U</i> ≤ <i>U</i><sub>critical</sub></span> or <span class='math-expr'><i>p</i> < 0.05</span>."
                 ],
                 links: [
                     { label: "SocSciStatistics: Mann-Whitney U Calculator", url: "https://www.socscistatistics.com/tests/mannwhitney/", style: "primary" },
-                    { label: "StatCalc: Mann-Whitney U Calculator (Step-by-Step)", url: "https://statcalc.net/mann-whitney-u-test-calculator/", style: "secondary-calc" },
-                    { label: "Side-by-Side Box Plot Maker", url: "https://statcalc.net/box-plot-calculator/", style: "diag-calc" }
+                    { label: "StatCalc: Mann-Whitney U Calculator (Step-by-Step)", url: "https://statcalc.net/mann-whitney-u-test-calculator/", style: "secondary-calc" }
                 ]
             },
 
@@ -1268,7 +1252,7 @@
                 interpretation: [
                     "<strong>Null Hypothesis (<i>H</i><sub>0</sub>):</strong> There is no statistically significant mean change/difference in [DV] between [Condition 1] and [Condition 2] (<span class='math-expr'>μ<sub>d</sub> = 0</span>).",
                     "<strong>Alternative Hypothesis (<i>H</i><sub>a</sub>):</strong> There is a statistically significant mean change/difference in [DV] between [Condition 1] and [Condition 2] (<span class='math-expr'>μ<sub>d</sub> ≠ 0</span>).",
-                    "<strong>Decision Rule (α = 0.05):</strong> If <span class='math-expr'><i>p</i> &lt; 0.05</span> (or <span class='math-expr'>|<i>t</i>| &gt; <i>t</i><sub>critical</sub></span> with <span class='math-expr'><i>df</i> = <i>n</i> − 1</span>), reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong>."
+                    "<strong>Decision Rule (α = 0.05):</strong> If <span class='math-expr'><i>p</i> < 0.05</span> (or <span class='math-expr'>|<i>t</i>| > <i>t</i><sub>critical</sub></span> with <span class='math-expr'><i>df</i> = <i>n</i> − 1</span>), reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong>."
                 ],
                 links: [
                     { label: "SocSciStatistics: Paired Samples t-test Calculator", url: "https://www.socscistatistics.com/tests/ttestdependent/", style: "primary" },
@@ -1286,17 +1270,16 @@
                 graph: "Box-and-Whisker Plot comparing the two paired conditions (or distribution of differences), highlighting medians and IQR.",
                 assumptions: [
                     "<strong>Paired / Repeated Measures Design:</strong> Same beaches, plots, or survey respondents measured under two conditions (e.g., Before vs. After).",
-                    "<strong>Non-Normal Differences or Ordinal Data:</strong> Use when the pair differences (<span class='math-expr'>After − Before</span>) are skewed (Shapiro-Wilk <span class='math-expr'><i>p</i> &lt; 0.05</span>), have large outliers, come from a small non-normal sample, or use ordinal rating scales (e.g., 1–5 Likert scores)."
+                    "<strong>Non-Normal Differences or Ordinal Data:</strong> Use when the pair differences (<span class='math-expr'>After − Before</span>) are skewed (Shapiro-Wilk <span class='math-expr'><i>p</i> < 0.05</span>), have large outliers, come from a small non-normal sample, or use ordinal rating scales (e.g., 1–5 Likert scores)."
                 ],
                 interpretation: [
                     "<strong>Null Hypothesis (<i>H</i><sub>0</sub>):</strong> There is no statistically significant change in [DV] between the paired conditions (median difference is zero).",
                     "<strong>Alternative Hypothesis (<i>H</i><sub>a</sub>):</strong> There was a statistically significant change in [DV] between conditions.",
-                    "<strong>Decision Rule (α = 0.05):</strong> Reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong> if <span class='math-expr'><i>W</i> ≤ <i>W</i><sub>critical</sub></span> or <span class='math-expr'><i>p</i> &lt; 0.05</span>."
+                    "<strong>Decision Rule (α = 0.05):</strong> Reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong> if <span class='math-expr'><i>W</i> ≤ <i>W</i><sub>critical</sub></span> or <span class='math-expr'><i>p</i> < 0.05</span>."
                 ],
                 links: [
                     { label: "SocSciStatistics: Wilcoxon Signed-Rank Calculator", url: "https://www.socscistatistics.com/tests/signedranks/", style: "primary" },
-                    { label: "StatCalc: Wilcoxon Signed-Rank Calculator (Step-by-Step)", url: "https://statcalc.net/wilcoxon-signed-rank-test-calculator/", style: "secondary-calc" },
-                    { label: "Box Plot Maker", url: "https://statcalc.net/box-plot-calculator/", style: "diag-calc" }
+                    { label: "StatCalc: Wilcoxon Signed-Rank Calculator (Step-by-Step)", url: "https://statcalc.net/wilcoxon-signed-rank-test-calculator/", style: "secondary-calc" }
                 ]
             },
 
@@ -1309,13 +1292,13 @@
                 graph: "Bar Chart of group means with vertical ±1 SD Custom Error Bars (in Excel), optionally annotated with Tukey significance letters (a, b, c).",
                 assumptions: [
                     "<strong>3 or More Independent Groups:</strong> Comparing 3+ distinct categorical treatments, sites, or species.",
-                    "<strong>Continuous DV &amp; Normality:</strong> Data in every group is continuous and approximately normally distributed (Shapiro-Wilk <span class='math-expr'><i>p</i> ≥ 0.05</span> / bell-shaped histograms).",
-                    "<strong>Equal Variances &amp; Sample Sizes:</strong> Variances are similar across groups (Levene's test <span class='math-expr'><i>p</i> ≥ 0.05</span>). Equal sample sizes per group are standard for Tukey's HSD."
+                    "<strong>Continuous DV & Normality:</strong> Data in every group is continuous and approximately normally distributed (Shapiro-Wilk <span class='math-expr'><i>p</i> ≥ 0.05</span> / bell-shaped histograms).",
+                    "<strong>Equal Variances & Sample Sizes:</strong> Variances are similar across groups (Levene's test <span class='math-expr'><i>p</i> ≥ 0.05</span>). Equal sample sizes per group are standard for Tukey's HSD."
                 ],
                 interpretation: [
                     "<strong>Null Hypothesis (<i>H</i><sub>0</sub>):</strong> All group population means are equal (<span class='math-expr'>μ<sub>1</sub> = μ<sub>2</sub> = μ<sub>3</sub> …</span>); the IV has no significant effect on mean [DV].",
                     "<strong>Alternative Hypothesis (<i>H</i><sub>a</sub>):</strong> At least one group has a statistically significant difference in mean [DV] (not all means are equal).",
-                    "<strong>Step 1 — Interpret ANOVA:</strong> If <span class='math-expr'><i>F</i> &gt; <i>F</i><sub>critical</sub></span> and <span class='math-expr'><i>p</i> &lt; 0.05</span>, reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong>.",
+                    "<strong>Step 1 — Interpret ANOVA:</strong> If <span class='math-expr'><i>F</i> > <i>F</i><sub>critical</sub></span> and <span class='math-expr'><i>p</i> < 0.05</span>, reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong>.",
                     "<strong>Step 2 — Mandatory Tukey’s HSD Post-Hoc Test:</strong> ANOVA alone does <em>not</em> show which specific groups differ. IB ESS examiners expect you to follow a significant ANOVA with a <strong>Tukey HSD test</strong> to compare all pairs of means and identify which specific pairs differ."
                 ],
                 specialBox: {
@@ -1339,18 +1322,17 @@
                 graph: "Box-and-Whisker Plot across all 3+ groups (displays medians, quartiles, skew, and outliers on one scale).",
                 assumptions: [
                     "<strong>3 or More Independent Groups:</strong> Unrelated samples across 3+ sites, species, or conditions.",
-                    "<strong>Non-Normal or Ordinal Data:</strong> Suitable when one or more groups have skewed histograms (Shapiro-Wilk <span class='math-expr'><i>p</i> &lt; 0.05</span>), extreme outliers, unequal variances (Levene's <span class='math-expr'><i>p</i> &lt; 0.05</span>), small sample sizes, or ordinal/ranked DV scores."
+                    "<strong>Non-Normal or Ordinal Data:</strong> Suitable when one or more groups have skewed histograms (Shapiro-Wilk <span class='math-expr'><i>p</i> < 0.05</span>), extreme outliers, unequal variances (Levene's <span class='math-expr'><i>p</i> < 0.05</span>), small sample sizes, or ordinal/ranked DV scores."
                 ],
                 interpretation: [
                     "<strong>Null Hypothesis (<i>H</i><sub>0</sub>):</strong> There is no statistically significant difference in [DV] rank distributions/medians across the groups.",
                     "<strong>Alternative Hypothesis (<i>H</i><sub>a</sub>):</strong> At least one group differs significantly in [DV] from the others.",
-                    "<strong>Step 1 — Interpret Kruskal-Wallis:</strong> If <span class='math-expr'><i>H</i> &gt; <i>H</i><sub>critical</sub></span> (or <span class='math-expr'><i>p</i> &lt; 0.05</span>), reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong>.",
+                    "<strong>Step 1 — Interpret Kruskal-Wallis:</strong> If <span class='math-expr'><i>H</i> > <i>H</i><sub>critical</sub></span> (or <span class='math-expr'><i>p</i> < 0.05</span>), reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong>.",
                     "<strong>Step 2 — Post-Hoc Pairwise Check (Dunn’s Test):</strong> Just like ANOVA requires Tukey, follow a significant Kruskal-Wallis test with <strong>Dunn’s post-hoc test</strong> (included automatically in the Statistics Kingdom calculator above) to identify which specific group pairs differ."
                 ],
                 links: [
                     { label: "SocSciStatistics: Kruskal-Wallis H Calculator", url: "https://www.socscistatistics.com/tests/kruskal/", style: "primary" },
-                    { label: "Statistics Kingdom: Kruskal-Wallis + Dunn's Post-Hoc", url: "https://www.statskingdom.com/kruskal-wallis-calculator.html", style: "secondary-calc" },
-                    { label: "Multi-Group Box Plot Maker", url: "https://statcalc.net/box-plot-calculator/", style: "diag-calc" }
+                    { label: "Statistics Kingdom: Kruskal-Wallis + Dunn's Post-Hoc", url: "https://www.statskingdom.com/kruskal-wallis-calculator.html", style: "secondary-calc" }
                 ]
             },
 
@@ -1364,13 +1346,13 @@
                 assumptions: [
                     "<strong>Two Categorical Variables:</strong> Organised into an <span class='math-expr'><i>r</i> × <i>c</i></span> <strong>Contingency Table</strong> of observed counts (<i>O</i>), such as Presence/Absence of Species A vs. Species B, or Trail Distance (Near/Far) vs. Bark Damage (Damaged/Undamaged).",
                     "<strong>Raw Counts Only:</strong> Cells must contain raw frequency counts (number of quadrats, trees, or respondents)—not percentages, averages, or continuous measurements.",
-                    "<strong>Expected Frequency Rule:</strong> Expected count <span class='math-expr'><i>E</i> = <span class='frac'><span class='frac-num'>Row Total × Column Total</span><span class='frac-den'>Grand Total</span></span></span> should be <strong><i>E</i> ≥ 5</strong> in at least 80% of cells and non-zero everywhere (if <i>E</i> &lt; 5 in a 2 × 2 table, consider Fisher's Exact Test).",
+                    "<strong>Expected Frequency Rule:</strong> Expected count <span class='math-expr'><i>E</i> = <span class='frac'><span class='frac-num'>Row Total × Column Total</span><span class='frac-den'>Grand Total</span></span></span> should be <strong><i>E</i> ≥ 5</strong> in at least 80% of cells and non-zero everywhere (if <i>E</i> < 5 in a 2 × 2 table, consider Fisher's Exact Test).",
                     "<strong>Independent Observations:</strong> Each counted individual/quadrat falls into only one cell."
                 ],
                 interpretation: [
                     "<strong>Null Hypothesis (<i>H</i><sub>0</sub>):</strong> There is no significant association between [Categorical Variable 1] and [Categorical Variable 2] (variables are independent).",
                     "<strong>Alternative Hypothesis (<i>H</i><sub>a</sub>):</strong> There is a statistically significant association between [Categorical Variable 1] and [Categorical Variable 2].",
-                    "<strong>Formula &amp; Decision (α = 0.05):</strong> Calculate <span class='math-expr'>χ² = Σ <span class='frac'><span class='frac-num'>(<i>O</i> − <i>E</i>)²</span><span class='frac-den'><i>E</i></span></span></span> with <span class='math-expr'><i>df</i> = (rows − 1)(columns − 1)</span>. If <span class='math-expr'>χ² &gt; χ²<sub>critical</sub></span> (or <span class='math-expr'><i>p</i> &lt; 0.05</span>), reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong>."
+                    "<strong>Formula & Decision (α = 0.05):</strong> Calculate <span class='math-expr'>χ² = Σ <span class='frac'><span class='frac-num'>(<i>O</i> − <i>E</i>)²</span><span class='frac-den'><i>E</i></span></span></span> with <span class='math-expr'><i>df</i> = (rows − 1)(columns − 1)</span>. If <span class='math-expr'>χ² > χ²<sub>critical</sub></span> (or <span class='math-expr'><i>p</i> < 0.05</span>), reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong>."
                 ],
                 links: [
                     { label: "SocSciStatistics: Chi-Square Contingency Table (2×2 up to 5×5)", url: "https://www.socscistatistics.com/tests/chisquare2/", style: "primary" },
@@ -1394,7 +1376,7 @@
                 interpretation: [
                     "<strong>Null Hypothesis (<i>H</i><sub>0</sub>):</strong> There is no significant difference between the observed frequencies and the expected distribution.",
                     "<strong>Alternative Hypothesis (<i>H</i><sub>a</sub>):</strong> Observed frequencies differ significantly from the expected distribution.",
-                    "<strong>Formula &amp; Decision (α = 0.05):</strong> Calculate <span class='math-expr'>χ² = Σ <span class='frac'><span class='frac-num'>(<i>O</i> − <i>E</i>)²</span><span class='frac-den'><i>E</i></span></span></span> with <span class='math-expr'><i>df</i> = <i>k</i> − 1</span>. Reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong> if <span class='math-expr'>χ² &gt; χ²<sub>critical</sub></span> or <span class='math-expr'><i>p</i> &lt; 0.05</span>."
+                    "<strong>Formula & Decision (α = 0.05):</strong> Calculate <span class='math-expr'>χ² = Σ <span class='frac'><span class='frac-num'>(<i>O</i> − <i>E</i>)²</span><span class='frac-den'><i>E</i></span></span></span> with <span class='math-expr'><i>df</i> = <i>k</i> − 1</span>. Reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong> if <span class='math-expr'>χ² > χ²<sub>critical</sub></span> or <span class='math-expr'><i>p</i> < 0.05</span>."
                 ],
                 links: [
                     { label: "SocSciStatistics: Chi-Square Goodness-of-Fit Calculator", url: "https://www.socscistatistics.com/tests/goodnessoffit/", style: "primary" },
@@ -1411,18 +1393,17 @@
                 graph: "Scatter Plot of means (with vertical ±1 SD error bars in Excel) or raw data points + Linear Line of Best Fit.",
                 assumptions: [
                     "<strong>Two Continuous Variables:</strong> Both IV (<i>X</i>) and DV (<i>Y</i>) are continuous interval/ratio measurements.",
-                    "<strong>Linear &amp; Monotonic Relationship:</strong> Scatter plot follows a straight-line pattern (not curved or peaked).",
-                    "<strong>No Extreme Outliers &amp; Approximate Normality:</strong> Pearson's <i>r</i> is sensitive to extreme outliers, and variables/residuals should be roughly normally distributed."
+                    "<strong>Linear & Monotonic Relationship:</strong> Your scatter plot follows a straight-line pattern (not curved or peaked).",
+                    "<strong>No Extreme Outliers & Approximate Normality:</strong> Pearson's <i>r</i> is sensitive to extreme outliers, and variables/residuals should be roughly normally distributed."
                 ],
                 interpretation: [
-                    "<strong>Direction &amp; Strength (−1 ≤ <i>r</i> ≤ +1):</strong> Sign (+ or −) shows direction. Values where <strong>|<i>r</i>| &gt; 0.7</strong> (<span class='math-expr'>0.7 &lt; <i>r</i> ≤ 1.0</span> or <span class='math-expr'>−1.0 ≤ <i>r</i> &lt; −0.7</span>) indicate a strong linear correlation; <span class='math-expr'>0.3 &lt; |<i>r</i>| &lt; 0.7</span> is weak-to-moderate; near 0 indicates no linear correlation.",
-                    "<strong>Statistical Significance (Validity):</strong> Compare |<i>r</i>| against the critical <i>r</i>-value (for <span class='math-expr'><i>df</i> = <i>n</i> − 2</span> at α = 0.05) or check if <span class='math-expr'><i>p</i> &lt; 0.05</span> to reject <i>H</i><sub>0</sub> (no significant linear correlation) with <strong>95% confidence</strong>.",
+                    "<strong>Direction & Strength (−1 ≤ <i>r</i> ≤ +1):</strong> Sign (+ or −) shows direction. Values where <strong>|<i>r</i>| > 0.7</strong> (<span class='math-expr'>0.7 < <i>r</i> ≤ 1.0</span> or <span class='math-expr'>−1.0 ≤ <i>r</i> < −0.7</span>) indicate a strong linear correlation; <span class='math-expr'>0.3 < |<i>r</i>| < 0.7</span> is weak-to-moderate; near 0 indicates no linear correlation.",
+                    "<strong>Statistical Significance (Validity):</strong> Compare |<i>r</i>| against the critical <i>r</i>-value (for <span class='math-expr'><i>df</i> = <i>n</i> − 2</span> at α = 0.05) or check if <span class='math-expr'><i>p</i> < 0.05</span> to reject <i>H</i><sub>0</sub> (no significant linear correlation) with <strong>95% confidence</strong>.",
                     "<strong>How <i>R</i>² Connects to Pearson (<i>r</i>):</strong> Display <i>R</i>² on your linear trendline! For simple linear regression, <span class='math-expr'><i>R</i>² = <i>r</i>²</span>: Pearson's <i>r</i> tests <strong>statistical significance (validity)</strong> and direction, whereas <i>R</i>² states <strong>model fit / reliability</strong> (% of variance in <i>Y</i> explained by <i>X</i>)."
                 ],
                 links: [
                     { label: "SocSciStatistics: Pearson r & R² Calculator", url: "https://www.socscistatistics.com/tests/pearson/", style: "primary" },
-                    { label: "StatCalc: Pearson Correlation Hypothesis Test (with Critical r & p-value)", url: "https://statcalc.net/pearsons-correlation-test-calculator/", style: "secondary-calc" },
-                    { label: "Scatter Plot & Trendline Maker", url: "https://statcalc.net/scatter-plot-maker/", style: "diag-calc" }
+                    { label: "StatCalc: Pearson Correlation Hypothesis Test (with Critical r & p-value)", url: "https://statcalc.net/pearsons-correlation-test-calculator/", style: "secondary-calc" }
                 ]
             },
 
@@ -1434,18 +1415,18 @@
                 aimPill: "Aim: Relationship (Monotonic)",
                 graph: "Scatter Plot (with vertical ±1 SD error bars if plotting trial means across IV levels) + appropriate Trendline.",
                 assumptions: [
+                    "<strong>Minimum Sample Size & Statistical Power:</strong> At least <strong>6 pairs of data (<span class='math-expr'><i>n</i> ≥ 6</span>)</strong> must be included to test significance at α = 0.05, and the <strong>statistical power of the test increases</strong> with the number of paired values supplied (e.g., supplying all individual trial pairs rather than only 4–5 group means).",
                     "<strong>Monotonic Relationship:</strong> As <i>X</i> increases, <i>Y</i> consistently moves in one general direction (either rising or falling)—works for <strong>non-linear monotonic curves</strong> (e.g., exponential) as well as linear data.",
-                    "<strong>Robust to Outliers &amp; Skew:</strong> Ranks all values (giving tied values the average mid-rank), making it far less distorted by extreme trial outliers than Pearson's <i>r</i>.",
+                    "<strong>Robust to Outliers & Skew:</strong> Ranks all values (giving tied values the average mid-rank), making it far less distorted by extreme trial outliers than Pearson's <i>r</i>.",
                     "<strong>Data Types:</strong> Works on continuous data (skewed, curved, or with outliers) as well as ordinal/ranked variables."
                 ],
                 interpretation: [
-                    "<strong>Direction &amp; Strength (−1 ≤ ρ ≤ +1):</strong> Values close to +1 or −1 (typically <span class='math-expr'>|ρ| &gt; 0.7</span>) show a strong positive or negative monotonic correlation.",
-                    "<strong>Hypotheses &amp; Significance (α = 0.05):</strong> Compare |ρ| to the critical Spearman value (or check <span class='math-expr'><i>p</i> &lt; 0.05</span> with <span class='math-expr'><i>df</i> = <i>n</i> − 2</span>). If <span class='math-expr'><i>p</i> &lt; 0.05</span>, reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong>—strong evidence of a monotonic relationship between [IV] and [DV]."
+                    "<strong>Direction & Strength (−1 ≤ ρ ≤ +1):</strong> Values close to +1 or −1 (typically <span class='math-expr'>|ρ| > 0.7</span>) show a strong positive or negative monotonic correlation.",
+                    "<strong>Hypotheses & Significance (α = 0.05):</strong> Compare |ρ| to the critical Spearman value (or check <span class='math-expr'><i>p</i> < 0.05</span> with <span class='math-expr'><i>df</i> = <i>n</i> − 2</span>). If <span class='math-expr'><i>p</i> < 0.05</span>, reject <i>H</i><sub>0</sub> with <strong>95% confidence</strong>—strong evidence of a monotonic relationship between [IV] and [DV]."
                 ],
                 links: [
                     { label: "SocSciStatistics: Spearman's Rho & p-value Calculator", url: "https://www.socscistatistics.com/tests/spearman/", style: "primary" },
-                    { label: "StatCalc: Spearman Rank Calculator (Step-by-Step Tied Ranks)", url: "https://statcalc.net/spearman-correlation-coefficient-calculator/", style: "secondary-calc" },
-                    { label: "Scatter Plot Maker", url: "https://statcalc.net/scatter-plot-maker/", style: "diag-calc" }
+                    { label: "StatCalc: Spearman Rank Calculator (Step-by-Step Tied Ranks)", url: "https://statcalc.net/spearman-correlation-coefficient-calculator/", style: "secondary-calc" }
                 ]
             },
 
@@ -1471,7 +1452,7 @@
                 },
                 links: [
                     { label: "SocSciStatistics: Linear Regression (Equation, r & R²)", url: "https://www.socscistatistics.com/tests/regression/", style: "primary" },
-                    { label: "StatCalc: Linear Regression Calculator (with Graph, R² & ANOVA p-value)", url: "https://statcalc.net/linear-regression-calculator/", style: "secondary-calc" },
+                    { label: "StatCalc: Linear Regression Calculator (R² & ANOVA p-value)", url: "https://statcalc.net/linear-regression-calculator/", style: "secondary-calc" },
                     { label: "SocSciStatistics: Pearson r Significance Test", url: "https://www.socscistatistics.com/tests/pearson/", style: "diag-calc" }
                 ]
             },
@@ -1487,12 +1468,12 @@
                     "<strong>Why Not Single Pearson or Spearman?</strong> Both Pearson (<i>r</i>) and Spearman (ρ) require a <strong>monotonic</strong> trend. When <i>Y</i> rises to an optimum peak and then falls (e.g., plant growth across wide temperature/pH extremes), positive and negative slopes cancel out, making a single <i>r</i> or ρ value misleading."
                 ],
                 interpretation: [
-                    "<strong>Option A — Fit a Non-Linear Curve (<i>R</i>²):</strong> Fit a quadratic (<span class='math-expr'>ŷ = <i>ax</i>² + <i>bx</i> + <i>c</i></span>) or cubic curve using the calculators above (or Excel) and interpret <i>R</i>² (0 to 1) as the proportion of variation in your DV explained by the curved model.",
-                    "<strong>Option B — Split at the Peak:</strong> If ecologically justified, split the dataset at the optimum peak into two monotonic sections (rising phase and falling phase) and run <strong>Spearman’s ρ</strong> or <strong>Pearson’s <i>r</i></strong> separately on each half, or compare distinct IV levels as groups using <strong>ANOVA / Kruskal-Wallis</strong>."
+                    "<strong>Option A — Fit a Non-Linear Curve (<i>R</i>²):</strong> Fit a quadratic (<span class='math-expr'>ŷ = <i>ax</i>² + <i>bx</i> + <i>c</i></span>) or cubic curve using the regression calculators above (or Excel) and interpret <i>R</i>² (0 to 1) as the proportion of variation in your DV explained by the curved model.",
+                    "<strong>Option B — Split at the Peak:</strong> If ecologically justified, split the dataset at the optimum peak into two monotonic sections (rising phase and falling phase) and run <strong>Spearman’s ρ</strong> (requiring <span class='math-expr'><i>n</i> ≥ 6</span> paired values in each section) or <strong>Pearson’s <i>r</i></strong> separately on each half, or compare distinct IV levels as groups using <strong>ANOVA / Kruskal-Wallis</strong>."
                 ],
                 links: [
-                    { label: "StatCalc: Quadratic Regression Calculator (Equation, Vertex, R² & Graph)", url: "https://statcalc.net/quadratic-regression-calculator/", style: "primary" },
-                    { label: "StatCalc: Cubic Regression Calculator (S-Curves / Multi-Turn)", url: "https://statcalc.net/cubic-regression-calculator/", style: "secondary-calc" },
+                    { label: "StatCalc: Quadratic Regression Calculator (Equation, Vertex & R²)", url: "https://statcalc.net/quadratic-regression-calculator/", style: "primary" },
+                    { label: "StatCalc: Cubic Regression Calculator (Multi-Turn R²)", url: "https://statcalc.net/cubic-regression-calculator/", style: "secondary-calc" },
                     { label: "SocSciStatistics: Spearman's Rho (if splitting at peak)", url: "https://www.socscistatistics.com/tests/spearman/", style: "diag-calc" }
                 ]
             },
@@ -1506,7 +1487,7 @@
                 graph: "Line Graph or Time-Series Scatter Plot with a Linear Trendline, displaying the equation (<span class='math-expr'>ŷ = <i>b</i><sub>0</sub> + <i>b</i><sub>1</sub><i>x</i></span>) and <i>R</i>².",
                 assumptions: [
                     "<strong>Continuous Sequential Time IV:</strong> 4 or more sequential time points/intervals on the X-axis (e.g., years 1990–2025) and a continuous DV on the Y-axis.",
-                    "<strong>Linear Trend:</strong> Points follow a roughly straight upward or downward trajectory over time without major structural breaks."
+                    "<strong>Linear Trend:</strong> Your plotted time-series points follow a roughly straight upward or downward trajectory over time without major structural breaks."
                 ],
                 interpretation: [
                     "<strong>Descriptive Processing:</strong> Calculate overall <strong>Percentage Change</strong> (<span class='math-expr'><span class='frac'><span class='frac-num'>Final − Initial</span><span class='frac-den'>Initial</span></span> × 100</span>) and <strong>Rate of Change</strong> (slope <i>b</i><sub>1</sub> of the linear regression line per unit time).",
@@ -1516,7 +1497,7 @@
                 ],
                 links: [
                     { label: "SocSciStatistics: Linear Regression (Equation, r, R² & Predictions)", url: "https://www.socscistatistics.com/tests/regression/", style: "primary" },
-                    { label: "StatCalc: Linear Regression Calculator (with Graph, R² & p-value)", url: "https://statcalc.net/linear-regression-calculator/", style: "secondary-calc" },
+                    { label: "StatCalc: Linear Regression Calculator (R² & Slope p-value)", url: "https://statcalc.net/linear-regression-calculator/", style: "secondary-calc" },
                     { label: "Percentage Change Calculator (with Steps)", url: "https://statcalc.net/percentage-calculator/", style: "diag-calc" }
                 ]
             },
@@ -1529,16 +1510,17 @@
                 aimPill: "Aim: Trend Over Time (Curved / Exponential)",
                 graph: "Time-Series Plot / Line Graph with an Exponential or Polynomial Line of Best Fit showing <i>R</i>² (include error bars if plotting interval means).",
                 assumptions: [
-                    "<strong>Continuous Sequential Time IV (4+ intervals):</strong> Change over time accelerates (exponential growth/decay, <span class='math-expr'>ŷ = <i>a</i> · <i>b</i><sup><i>x</i></sup></span>) or bends (quadratic, <span class='math-expr'>ŷ = <i>ax</i>² + <i>bx</i> + <i>c</i></span>) rather than following a straight line."
+                    "<strong>Continuous Sequential Time IV (4+ intervals):</strong> Change over time accelerates (exponential growth/decay, <span class='math-expr'>ŷ = <i>a</i> · <i>b</i><sup><i>x</i></sup></span>) or bends (quadratic, <span class='math-expr'>ŷ = <i>ax</i>² + <i>bx</i> + <i>c</i></span>) rather than following a straight line.",
+                    "<strong>Sample Size for Spearman Pairing:</strong> If pairing with Spearman’s Rank (ρ) to test statistical significance of a monotonic curved trend, at least <strong>6 paired time-series observations (<span class='math-expr'><i>n</i> ≥ 6</span>)</strong> must be included (power increases with more paired intervals)."
                 ],
                 interpretation: [
                     "<strong>Curved Model Fit (<i>R</i>²):</strong> Fit an exponential or quadratic line of best fit and interpret <i>R</i>² (0 to 1): e.g., <span class='math-expr'><i>R</i>² = 0.92</span> indicates a close fit between data points and the curve (92% of variance explained), making the curve a good model for predicting future trends.",
                     "<strong>Descriptive Processing:</strong> Pair with overall <strong>% Change</strong> and interval-by-interval <strong>Rates of Change</strong> to show acceleration or deceleration over time.",
-                    "<strong>Testing Significance (Validity):</strong> Because <i>R</i>² measures model fit rather than hypothesis-test significance, if the curved time trend is consistently rising or falling (monotonic), pair it with <strong>Spearman’s Rank Correlation (ρ)</strong> (<span class='math-expr'><i>p</i> &lt; 0.05</span>) to confirm statistical significance!"
+                    "<strong>Testing Significance (Validity):</strong> Because <i>R</i>² measures model fit rather than hypothesis-test significance, if the curved time trend is consistently rising or falling (monotonic) across at least 6 time points, pair it with <strong>Spearman’s Rank Correlation (ρ)</strong> (<span class='math-expr'><i>p</i> < 0.05</span>) to confirm statistical significance!"
                 ],
                 links: [
-                    { label: "StatCalc: Exponential Regression Calculator (ŷ = a·bˣ & Predictions)", url: "https://statcalc.net/exponential-regression-calculator/", style: "primary" },
-                    { label: "StatCalc: Quadratic Regression Calculator (Curved R² & Graph)", url: "https://statcalc.net/quadratic-regression-calculator/", style: "secondary-calc" },
+                    { label: "StatCalc: Exponential Regression Calculator (ŷ = a·bˣ, R² & Predictions)", url: "https://statcalc.net/exponential-regression-calculator/", style: "primary" },
+                    { label: "StatCalc: Quadratic Regression Calculator (Curved R²)", url: "https://statcalc.net/quadratic-regression-calculator/", style: "secondary-calc" },
                     { label: "SocSciStatistics: Spearman's Rho (for Monotonic Significance)", url: "https://www.socscistatistics.com/tests/spearman/", style: "secondary-calc" },
                     { label: "Percentage Change Calculator", url: "https://statcalc.net/percentage-calculator/", style: "diag-calc" }
                 ]
@@ -1672,11 +1654,11 @@
                         <p>${node.graph}</p>
                     </div>
                     <div class="result-section">
-                        <h3>✅ Key Conditions &amp; Suitability Assumptions</h3>
+                        <h3>✅ Key Conditions & Suitability Assumptions</h3>
                         <ul>${node.assumptions.map(item => `<li>${item}</li>`).join("")}</ul>
                     </div>
                     <div class="result-section">
-                        <h3>📝 Hypotheses &amp; Criterion D Interpretation</h3>
+                        <h3>📝 Hypotheses & Criterion D Interpretation</h3>
                         <ul>${node.interpretation.map(item => `<li>${item}</li>`).join("")}</ul>
                     </div>
                 `;
